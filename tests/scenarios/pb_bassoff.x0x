@@ -1,0 +1,16 @@
+# PocketBrut: a key tapped on KEYS while the sequence runs: its bass stops with it
+wait 300
+turn ALGO 2
+tap PLAY
+wait 1000
+key w3 down
+wait 900
+peakreset
+wait 400
+expect peak_db_min -40
+key w3 up
+wait 9000
+peakreset
+wait 2000
+expect peak_db_max -70
+tap PLAY

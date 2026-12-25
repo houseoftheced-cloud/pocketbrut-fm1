@@ -1,0 +1,48 @@
+# PocketBrut: a recorded note is undone alone, the last first
+wait 300
+turn ALGO 1
+tap REC
+tap PLAY
+wait 2070
+tapkey w4
+wait 150
+tapkey w5
+wait 150
+tapkey w6
+wait 150
+shot u_three.png
+expect notes 3
+press HOME
+tap REC
+expect notes 2
+tap REC
+expect notes 1
+tap REC
+expect notes 0
+tap PLAY
+expect notes 1
+release HOME
+expect playing 1
+tap PLAY
+# STOP has ended the recording; armed again, the first key starts it on step 1, and it is undone alone too
+expect rec 0
+press SAVE
+tap REC
+release SAVE
+tap SEL
+expect notes 0
+tap REC
+tapkey w4
+expect playing 1
+wait 200
+tapkey w5
+wait 200
+expect notes 2
+expect gate0.0 1
+press HOME
+tap REC
+release HOME
+expect notes 1
+expect gate0.0 1
+tap PLAY
+expect rec 0

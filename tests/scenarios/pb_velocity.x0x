@@ -1,0 +1,54 @@
+# PocketBrut: velocity on KEYS and LEAD: from MIDI, recorded, edited on the step (KNOB 3), moved, repeated, undone
+wait 300
+turn ALGO 1
+turn ALGO 1
+expect part 3
+tap SEQ
+# stopped, REC on: step by step, each as hard as it was played
+tap REC
+midi 92 40 28
+wait 60
+midi 82 40 00
+wait 60
+midi 92 43 7F
+wait 60
+midi 82 43 00
+wait 60
+expect notevel0 30
+expect notevel1 100
+tap REC
+# the cursor moves a note with its velocity
+turn K1 -16
+turn K1 1
+turn K3 1
+expect notevel1 0
+expect notevel2 100
+# the step held: KNOB 3
+press SEQ
+key w2 down
+turn K3 -1
+turn K3 -1
+wait 900
+shot vel.png
+key w2 up
+release SEQ
+expect notevel2 80
+# erased and put back: the usual one
+turn K4 -1
+expect notevel2 0
+turn K4 1
+expect notevel2 70
+# BARS
+tap SEQ
+tap SEQ
+turn K1 1
+expect notevel16 30
+# LEAD the same
+turn ALGO 1
+expect part 4
+tap REC
+midi 93 40 28
+wait 60
+midi 83 40 00
+wait 60
+expect notevel0 30

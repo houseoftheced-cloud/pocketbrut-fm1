@@ -1,0 +1,45 @@
+# PocketBrut 0.6: the LEAD and its arpeggiator (the break is gone)
+wait 300
+turn ALGO 9
+expect part 4
+wav lead_arp.wav
+key w9 down
+wait 2000
+key w9 up
+wait 500
+wavstop
+# ARP: off, then one plain note
+tap ARP
+expect sound2.4.12 0
+shot lead_arp.png
+wav lead_solo.wav
+key w9 down
+wait 1000
+key w9 up
+wait 500
+wavstop
+tap ARP
+expect sound2.4.12 1
+turn PRESET 1
+expect sound2.4.12 0
+turn PRESET -1
+# recorded, it plays by itself
+tap SEQ
+tapkey w0
+expect gate2.0 0
+turn K2 1
+expect gate2.0 1
+turn K4 -20
+expect gate2.0 0
+# from the drums ARP stays there (0.8.9)
+tap HOME
+tapkey b0
+tap ARP
+expect part 0
+tap HOME
+tapkey b3
+expect part 4
+tap FX
+shot lead_fx.png
+tap HOME
+shot home6.png

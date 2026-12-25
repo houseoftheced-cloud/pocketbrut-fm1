@@ -1,0 +1,31 @@
+# PocketBrut: REC on the LEAD, a first key still down, another played near a step: nothing goes on after STOP
+turn ALGO 1
+turn ALGO 1
+turn ALGO 1
+press SAVE
+release SAVE
+tap REC
+key w15 down
+wait 150
+wait 300
+tap OCT+
+wait 300
+wait 60
+tap ARP
+wait 300
+wait 150
+wait 150
+turn ALGO 1
+wait 300
+wait 60
+key w3 down
+wait 150
+tap PLAY
+key w15 up
+key w3 up
+wait 200
+expect playing 0
+wait 5000
+peakreset
+wait 600
+expect peak_db_max -70

@@ -1,0 +1,41 @@
+# PocketBrut: a sound keeps its preset's name when it is changed (a star), over a save too; PRESETS goes on from it
+wait 300
+turn ALGO 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+expect sound2.6.12 4
+turn ALGO 1
+turn PRESET -10
+expect sound2.6.13 14
+turn ALGO 1
+turn PRESET -9
+turn PRESET -1
+expect sound2.6.14 15
+tap FX
+turn K1 20
+tap FX
+turn K1 9
+wait 3000
+shot n0.png
+tap SAVE
+wait 300
+reboot
+wait 300
+expect sound2.6.12 4
+expect sound2.6.14 15
+turn ALGO 1
+turn ALGO 1
+turn ALGO 1
+expect part 4
+wait 3000
+shot n1.png
+turn PRESET 1
+expect sound2.6.14 16
+expect sound2.4.13 8
+turn ALGO -1
+turn ALGO -1
+tap EDIT
+turn K2 9
+wait 3000
+shot n2.png

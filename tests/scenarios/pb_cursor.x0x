@@ -1,0 +1,43 @@
+# PocketBrut: SEQ on BASS: the cursor places, tunes, moves and removes notes with the knobs alone
+wait 300
+turn ALGO 1
+tap SEQ
+turn K1 4
+turn K2 1
+expect notes 1
+expect gate0.4 1
+turn K2 5
+turn K4 2
+expect notes 1
+expect gate0.5 2
+expect gate0.6 2
+shot cu1.png
+turn K1 4
+turn K4 1
+expect gate0.8 1
+# the first one, moved right: it steps over the second, its length kept
+turn K1 -3
+turn K3 1
+turn K3 1
+expect notes 2
+expect gate0.8 1
+expect gate0.9 1
+expect gate0.10 2
+expect gate0.11 2
+expect gate0.4 0
+wait 1000
+shot cu2.png
+turn K4 -3
+expect notes 1
+# to the end of the line and no further
+turn K1 40
+turn K2 1
+turn K3 5
+expect gate0.15 1
+wait 9000
+peakreset
+wait 500
+expect peak_db_max -70
+tap PLAY
+wait 700
+shot cu3.png

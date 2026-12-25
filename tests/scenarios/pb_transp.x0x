@@ -1,0 +1,56 @@
+# PocketBrut: what is played with REC comes back as it was played, whatever TRANSP is; CLEAR puts TRANSP back; TRANSP
+# moves the whole take; a note held past the end of the line leaves its first note
+wait 300
+turn ALGO 1
+turn ALGO 1
+turn ALGO 1
+turn PRESET -9
+tap SEQ
+tap SEQ
+turn K4 -1
+tap FX
+tap REC
+key w4 down
+wait 700
+key w4 up
+wait 40
+key w5 down
+wait 500
+key w5 up
+tap REC
+# C (48) is written 49: with TRANSP -1 it plays 48
+expect note2.0 49
+wait 200
+tap PLAY
+# cleared: TRANSP is at rest again
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect transp2 24
+turn ALGO -1
+turn ALGO -1
+turn PRESET -7
+tap FX
+wait 300
+tap REC
+key w4 down
+wait 460
+key w4 up
+wait 20
+key w5 down
+wait 460
+key w5 up
+wait 20
+key w6 down
+wait 460
+key w6 up
+wait 20
+key w8 down
+wait 800
+key w8 up
+tap REC
+expect note0.0 48
+expect gate0.0 1
+expect gate0.1 2

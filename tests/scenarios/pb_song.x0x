@@ -1,0 +1,87 @@
+# PocketBrut: HOME goes to the mixer and back, never to the song; the song (GLO) gives the patterns back when left
+wait 300
+tapkey w0
+tapkey w8
+wait 600
+tap HOME
+expect view 0
+tap HOME
+expect view 3
+tap HOME
+expect view 0
+tap GLO
+wait 1300
+shot glo.png
+turn SELECT 2
+tap SEL
+expect view 5
+tapkey w12
+tapkey w12
+tap PLAY
+wait 300
+expect pattern 13
+tap PLAY
+wait 200
+tap HOME
+wait 200
+expect view 0
+expect pattern 1
+press HOME
+tapkey w4
+release HOME
+wait 100
+shot empty.png
+expect pattern 5
+press HOME
+tapkey w0
+release HOME
+expect pattern 1
+# each press is a step to undo, however fast
+turn ALGO 1
+line 0 0 45 4
+line 0 6 48 2
+wait 20
+tap SEQ
+turn K1 -20
+turn K2 1
+wait 20
+press HOME
+tap REC
+release HOME
+expect drumhits1 2
+# looking for a sound on HOME: the keys play it, the pattern stays
+tap HOME
+wait 100
+expect view 0
+turn PRESET 2
+expect pattern 1
+turn PRESET 12
+wait 60
+shot pr.png
+expect pattern 1
+key w12 down
+wait 100
+key w12 up
+expect pattern 1
+# two patterns in a row: HOME and the first held, the last pressed
+press HOME
+key w0 down
+key w2 down
+key w2 up
+key w0 up
+release HOME
+expect chain 3
+press HOME
+tapkey w0
+release HOME
+expect chain 1
+# a key still down when HOME comes: its note ends
+key w5 down
+wait 100
+press HOME
+key w5 up
+release HOME
+wait 9000
+peakreset
+wait 500
+expect peak_db_max -70

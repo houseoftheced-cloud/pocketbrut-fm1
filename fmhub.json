@@ -1,0 +1,9 @@
+{
+  "what": "A French electro groovebox: a 909 with an 808 kick, a synthwave bass that pulses in time, a one-finger chord keyboard and an arpeggiated lead. Drive, glitch, grain, delay, reverb and a multiband OTT on top. Pick a sound, press REC and play.",
+  "author": "HOTC",
+  "displayname": "PocketBrut",
+  "kinds": "groove",
+  "image": "docs/card.png",
+  "color": "#FF9A5C",
+  "sounds": "licensed: 909 hi-hat, ride and crash samples from ER-99 (Matthew Cieplak) via 9W9, GPL-3.0"
+}

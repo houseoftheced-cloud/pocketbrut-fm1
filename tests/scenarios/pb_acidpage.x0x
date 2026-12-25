@@ -1,0 +1,112 @@
+# PocketBrut: FX's ACID page (SQUELCH, ACCENT, SLIDE, FOLD), there only on an acid line, and LINE beside the PHASER / the GLITCH
+wait 300
+turn ALGO 1
+turn ALGO 1
+turn ALGO 1
+expect part 4
+# not an acid sound: FX starts with GRAIN
+turn PRESET 1
+tap FX
+turn K1 5
+expect sound2.7.0 64
+# an acid one: the page is first, at rest
+turn PRESET -1
+turn PRESET -9
+expect sound2.4.13 8
+tap EDIT
+tap FX
+shot ap_lead.png
+turn K1 200
+turn K2 200
+turn K3 200
+turn K4 200
+expect sound2.7.0 127
+expect sound2.7.1 127
+expect sound2.7.2 127
+expect sound2.7.3 127
+expect sound2.6.0 64
+key w4 down
+wait 3000
+key w4 up
+wait 6000
+peakreset
+wait 400
+expect peak_db_max -70
+expect notes 0
+# LINE: the acid lines only, from both ends
+tap FX
+tap FX
+turn K4 -1
+expect sound2.4.13 7
+turn K4 -1
+turn K4 -1
+turn K4 -1
+turn K4 -1
+turn K4 -1
+expect sound2.4.13 4
+shot ap_line.png
+turn K4 1
+expect sound2.4.13 5
+# another sound: at rest again
+turn PRESET -1
+expect sound2.7.0 64
+expect sound2.7.3 0
+# ARP off: no page, no LINE
+tap ARP
+tap EDIT
+tap FX
+turn K1 200
+expect sound2.7.0 64
+tap ARP
+# the BASS has its own
+turn ALGO -1
+turn ALGO -1
+expect part 2
+turn PRESET -7
+expect sound2.0.13 10
+tap FX
+turn K1 200
+turn K2 200
+turn K3 200
+turn K4 200
+expect sound2.6.0 127
+expect sound2.6.3 127
+expect sound2.7.0 64
+shot ap_bass.png
+key w4 down
+wait 3000
+key w4 up
+wait 5000
+peakreset
+wait 400
+expect peak_db_max -70
+expect bassnotes 0
+tap FX
+tap FX
+turn K4 1
+expect sound2.0.13 11
+# saved and back; a project from before the page: at rest, and nothing else moved
+param 2 6 0 90
+param 2 7 3 33
+param 2 5 3 21
+tap SAVE
+wait 300
+reboot
+wait 300
+expect sound2.6.0 90
+expect sound2.7.3 33
+param 2 6 0 0
+param 2 6 2 0
+param 2 7 1 0
+param 2 7 3 9
+sndrev 9
+tap SAVE
+wait 300
+reboot
+wait 300
+expect sound2.6.0 64
+expect sound2.6.2 64
+expect sound2.6.3 0
+expect sound2.7.1 64
+expect sound2.7.3 0
+expect sound2.5.3 21

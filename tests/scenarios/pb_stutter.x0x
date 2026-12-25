@@ -1,0 +1,67 @@
+# PocketBrut: STUTTER, HOME held + KNOB 3: it goes by itself: the bar, two bars, the drop; the delay's line is lent and given back
+wait 300
+press HOME
+turn K3 5
+release HOME
+expect stut 0
+turn ALGO 1
+tap REC
+tapkey w2
+tap REC
+snapproj
+wait 600
+expect part 2
+# a knob brushed: nothing
+press HOME
+turn K3 1
+release HOME
+wait 100
+expect stut 0
+wait 500
+press HOME
+turn K3 3 20
+wait 60
+shot st1.png
+release HOME
+expect stut 1
+wait 2000
+expect stut 2
+expect delaylent 1
+shot st2.png
+wait 4000
+expect stut 0
+wait 600
+expect delaylent 0
+# to the left: it stops, waiting or running
+press HOME
+turn K3 3 20
+expect stut 1
+turn K3 -1
+expect stut 0
+wait 500
+turn K3 3 20
+wait 2100
+expect stut 2
+turn K3 -1
+expect stut 0
+release HOME
+wait 700
+expect delaylent 0
+# with BUILD; then STOP in the middle of it
+press HOME
+turn K3 3 20
+turn K2 30 20
+release HOME
+wait 2300
+expect build 0
+expect stut 2
+tap PLAY
+wait 200
+expect stut 0
+wait 1200
+expect delaylent 0
+wait 9000
+peakreset
+wait 400
+expect peak_db_max -70
+expect projsame 1

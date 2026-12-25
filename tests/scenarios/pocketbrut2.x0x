@@ -1,0 +1,62 @@
+# PocketBrut: drums, KEYS chords, then the BASS, pulsed (Am F C G)
+wait 300
+tapkey b0
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
+tapkey b6
+tapkey w4
+tapkey w12
+tapkey b7
+tapkey w2
+tapkey w6
+tapkey w10
+tapkey w14
+turn ALGO 2
+expect part 3
+tap EDIT
+shot keys_sound.png
+tap SEQ
+tap SEQ
+spin K1 48
+line 1 0 57 16
+line 1 16 53 16
+line 1 32 60 16
+line 1 48 55 16
+expect gate1.0 1
+expect gate1.15 2
+expect gate1.16 1
+expect gate1.63 2
+turn ALGO -1
+expect part 2
+line 0 0 45 4
+line 0 6 48 2
+shot bass_line.png
+tap HOME
+press HOME
+turn SELECT -10
+release HOME
+param 5 2 0 92
+param 2 0 0 45
+wav pocketbrut2.wav
+param 2 1 13 3
+param 2 0 0 72
+tap PLAY
+# 4 bars plain, 4 with GLITCH on the acid, 4 with the PHASER on the keys, 4 with both and more grain
+wait 7950
+param 2 2 0 75
+wait 7870
+param 2 2 0 0
+param 2 3 0 115
+param 2 3 1 55
+param 2 3 2 100
+param 2 1 0 1
+wait 7870
+param 2 2 0 95
+param 2 1 4 80
+param 2 1 13 5
+wait 7870
+tap PLAY
+wait 2500
+wavstop

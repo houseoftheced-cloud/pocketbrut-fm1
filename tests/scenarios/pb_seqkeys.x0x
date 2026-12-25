@@ -1,0 +1,24 @@
+# PocketBrut: SEQ on ACID: the keys play (E is E, F is F), nothing written; with REC they write what is played
+wait 300
+turn ALGO 1
+tap SEQ
+tapkey w7
+tapkey w8
+expect notes 0
+tap SEQ
+tap SEQ
+tapkey w7
+expect notes 0
+press SEQ
+tapkey w3
+release SEQ
+expect notes 1
+press SEQ
+tapkey w3
+release SEQ
+expect notes 0
+tap REC
+tapkey w6
+tapkey w7
+expect notes 2
+shot sk.png

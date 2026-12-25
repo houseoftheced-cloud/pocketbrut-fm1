@@ -1,0 +1,54 @@
+# PocketBrut: CLEAR PATTERN and SAVE + REC empty every bar of the loop: nothing comes back four bars later
+wait 300
+tapkey w0
+turn ALGO 1
+line 0 0 45 4
+line 0 6 48 2
+tap SEQ
+tap SEQ
+tap SEQ
+turn K1 3
+expect chain 2
+tap GLO
+turn SELECT 1
+tap SEL
+wait 100
+tap SEL
+wait 100
+shot ch0.png
+expect bassnotes 0
+turn ALGO 1
+turn ALGO -1
+tap PLAY
+wait 1000
+expect bassnotes 0
+wait 8000
+expect bassnotes 0
+shot ch1.png
+tap PLAY
+# 8 bars, P2 with its own acid; cut to 4, the acid cleared there; 8 again: it does not come back
+tap HOME
+tapkey b1
+expect part 2
+tap SEQ
+expect view 7
+line 0 0 45 4
+line2 0 0 52 4
+expect chain 2
+turn K4 0
+tap SEQ
+tap SEQ
+turn K1 -1
+expect chain 1
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect bassnotes 0
+turn K1 1
+expect chain 2
+tap PLAY
+wait 9000
+expect pattern 2
+expect bassnotes 0

@@ -1,0 +1,19 @@
+# PocketBrut: PRESETS on SEQ changes the sound, never the pattern; ARP on KEYS stays on KEYS (its notes)
+wait 300
+turn ALGO 3
+tap SEQ
+expect pattern 1
+turn PRESET 2
+expect pattern 1
+wait 100
+shot ps_lead.png
+turn ALGO -1
+tap EDIT
+tap ARP
+wait 1200
+shot ps_keys.png
+turn K1 2
+turn K2 1
+expect gate1.2 1
+turn PRESET 1
+expect pattern 1

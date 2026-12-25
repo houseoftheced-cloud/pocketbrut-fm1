@@ -1,0 +1,55 @@
+# PocketBrut: SEQ on KEYS and LEAD: the same cursor; a long note over 16 steps is moved whole
+wait 300
+turn ALGO 2
+tap SEQ
+turn K1 4
+turn K2 1
+turn K2 4
+turn K4 3
+expect notes 1
+expect gate1.4 1
+turn K3 1
+turn K3 1
+expect gate1.4 0
+expect gate1.5 0
+expect gate1.6 1
+expect gate1.9 2
+wait 900
+shot sq_keys.png
+turn K4 -4
+expect notes 0
+turn K2 1
+expect notes 1
+turn ALGO 1
+turn K1 4
+turn K2 1
+turn K2 4
+turn K4 3
+expect notes 1
+expect gate2.4 1
+turn K3 1
+turn K3 1
+expect gate2.4 0
+expect gate2.5 0
+expect gate2.6 1
+expect gate2.9 2
+wait 900
+shot sq_lead.png
+turn K4 -4
+expect notes 0
+turn K2 1
+expect notes 1
+# recording: the page is still the cursor's
+tap REC
+turn K1 3
+turn K2 1
+expect notes 2
+tap REC
+wait 9000
+peakreset
+wait 500
+expect peak_db_max -70
+turn ALGO -2
+wait 100
+wait 900
+shot sq_acid.png

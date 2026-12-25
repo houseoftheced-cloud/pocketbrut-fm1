@@ -1,0 +1,61 @@
+# PocketBrut 0.5: PRESETS, the LFO, the mixer in HOME, OVERDUB
+wait 300
+# ALGORITHM: 909, ACID, KEYS, BREAK (the 808 is gone)
+turn ALGO 1
+expect part 2
+turn ALGO 1
+expect part 3
+turn PRESET 2
+expect sound2.1.0 1
+shot a_preset.png
+tap LFO
+turn K1 90
+expect sound5.3.7 90
+shot a_lfo.png
+turn K1 -90
+# HOME, the mixer, the song, HOME
+tap HOME
+shot a_home.png
+tap HOME
+expect view 3
+turn K2 -10
+expect sound5.2.0 78
+shot a_mixer.png
+tap HOME
+expect view 0
+# black 3: KEYS; no chord by itself, then three notes in three passes on the same step
+tapkey b2
+expect part 3
+param 2 1 1 1
+param 2 1 13 0
+param 2 1 12 0
+tap SEQ
+tap REC
+tap PLAY
+wait 1850
+key w9 down
+wait 100
+key w9 up
+expect gate1.0 1
+expect note1.0 57
+wait 1820
+key w11 down
+wait 100
+key w11 up
+expect gate1.0 1
+expect note1.0 57
+wait 1820
+key w13 down
+wait 100
+key w13 up
+expect note1.0 57
+tap REC
+shot a_dub.png
+wait 1500
+wav dub.wav
+wait 700
+wavstop
+tap PLAY
+# SEQ, not recording: the keys play, nothing written
+tapkey w8
+expect gate1.8 0

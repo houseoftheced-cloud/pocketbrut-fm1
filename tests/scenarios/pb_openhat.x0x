@@ -1,0 +1,33 @@
+# PocketBrut: the open hat opens, stays open, dies away: no stick, no tchik, no echo; an old project's DELAY on the drums is taken off
+wait 300
+expect sound0.8.6 0
+key b8 down
+wait 60
+key b8 up
+wait 60
+peakreset
+wait 60
+expect peak_db_min -36
+wait 1100
+peakreset
+wait 1200
+expect peak_db_max -70
+param 0 8 6 90
+param 0 7 6 90
+param 5 0 2 80
+expect sound0.8.6 90
+sndrev 10
+tap SAVE
+wait 300
+reboot
+wait 300
+expect sound0.8.6 0
+expect sound0.7.6 0
+expect sound5.0.2 0
+# put on by hand afterwards, it stays
+param 0 8 6 90
+tap SAVE
+wait 300
+reboot
+wait 300
+expect sound0.8.6 90

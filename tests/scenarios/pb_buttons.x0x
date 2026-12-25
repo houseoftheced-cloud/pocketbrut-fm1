@@ -1,0 +1,45 @@
+# PocketBrut: EDIT, ENV and FX are the selected part's
+wait 300
+tap HOME
+tapkey b2
+tap FX
+turn K1 5
+expect sound2.1.4 35
+shot b_keysfx.png
+tap ENV
+turn K1 5
+expect sound2.1.8 13
+shot b_keysenv.png
+# the same button, another part: the acid's envelope, then its FX
+turn ALGO -1
+expect part 2
+turn K2 -5
+shot b_acidenv.png
+tap FX
+turn K1 -5
+tap FX
+turn K1 20
+expect sound2.2.0 20
+shot b_acidfx.png
+# the drums: the snare's envelope, then the kick's drive
+tap HOME
+tapkey b0
+tap ENV
+tapkey b1
+shot b_snareenv.png
+tap FX
+tapkey b0
+turn K1 10
+expect sound0.0.5 48
+shot b_kickfx.png
+# the break has no envelope
+turn ALGO 4
+tap ENV
+expect part 4
+# holding ENV is still the accent, not the page
+tap HOME
+tapkey b0
+press ENV
+tapkey w0
+release ENV
+shot b_accent.png

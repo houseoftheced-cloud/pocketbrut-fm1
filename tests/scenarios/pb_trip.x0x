@@ -1,0 +1,35 @@
+# PocketBrut: ACID TRIP, the ACID page's moving picture: a switch in GLO, saved; settings from before it: on
+wait 300
+expect tripoff 0
+turn ALGO 1
+turn ALGO 1
+turn ALGO 1
+turn PRESET -9
+tap FX
+tap PLAY
+wait 6000
+turn K1 9
+expect sound2.7.0 73
+fakecpu 96 2
+wait 2000
+fakecpu 0 0
+tap PLAY
+tap GLO
+wait 100
+turn SELECT 17
+shot trip_glo.png
+turn ALGO -1
+expect tripoff 1
+tap HOME
+tap FX
+wait 1500
+shot trip_off.png
+tap SAVE
+wait 300
+reboot
+wait 300
+expect tripoff 1
+settrunc 32
+reboot
+wait 300
+expect tripoff 0

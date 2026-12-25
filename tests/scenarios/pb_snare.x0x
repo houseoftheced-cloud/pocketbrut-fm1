@@ -1,0 +1,52 @@
+# PocketBrut 0.9.18: the snare's TYPE: one per kit, and its own knob
+wait 300
+expect sound0.1.10 0
+turn PRESET 1
+expect sound0.1.10 1
+turn PRESET 1
+expect sound0.1.10 2
+peakreset
+key b1 down
+wait 60
+key b1 up
+wait 400
+expect peak_db_min -30
+wait 4000
+peakreset
+wait 200
+expect peak_db_max -60
+tap EDIT
+wait 100
+shot sn1.png
+tap EDIT
+wait 100
+shot sn2.png
+turn PRESET -2
+expect sound0.1.10 0
+# the hats too, and no foot (its tchik came after each open hat like an echo) unless FOOT is on
+turn PRESET 1
+expect sound0.7.8 1
+expect sound0.8.8 1
+expect sound0.8.9 0
+key b8 down
+wait 60
+key b8 up
+wait 100
+tap EDIT
+tap EDIT
+wait 100
+shot hh1.png
+tap EDIT
+wait 100
+shot hh2.png
+wait 3000
+peakreset
+wait 200
+expect peak_db_max -60
+param 0 8 9 1
+peakreset
+key b8 down
+wait 60
+key b8 up
+wait 500
+expect peak_db_min -30

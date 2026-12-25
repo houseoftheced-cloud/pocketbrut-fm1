@@ -1,0 +1,59 @@
+# PocketBrut: BARS: a take of 4, 8, 12 or 16 bars, recorded and played as one
+wait 300
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
+turn ALGO 3
+tap ARP
+tap SEQ
+tap SEQ
+tap SEQ
+turn K1 2
+wait 1000
+shot bars4.png
+expect len2 64
+turn K1 3
+wait 1000
+shot bars16.png
+# every pattern has the beat, four bars of it
+expect drumhits 16
+expect chain 4
+# recorded over the whole take: a note held across the first two patterns, one in the fourth
+tap SEQ
+tap REC
+tap PLAY
+wait 2000
+wait 7000
+key w5 down
+wait 1500
+key w5 up
+expect pattern 2
+wait 15360
+tapkey w9
+expect pattern 4
+tap REC
+tap PLAY
+wait 200
+wav bars.wav
+tap PLAY
+wait 10000
+wavstop
+tap PLAY
+wait 200
+# stopped, the cursor walks from one to the next
+tap SEQ
+tap SEQ
+tap SEQ
+turn K1 -300
+expect pattern 1
+turn K1 70
+wait 900
+shot barscur.png
+expect pattern 2
+# back to one bar: the copies nobody touched are gone, the rest is kept
+tap SEQ
+tap SEQ
+turn K1 -5
+expect chain 1
+expect pattern 1

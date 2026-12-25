@@ -1,0 +1,103 @@
+# PocketBrut 0.9.16: WAVE (A POS, B POS), HOOVER (RISE, FALL) and the BASS's 808
+wait 300
+turn ALGO 1
+turn PRESET -4
+expect sound2.0.0 5
+expect sound2.2.3 116
+peakreset
+key w2 down
+wait 1200
+expect peak_db_min -30
+key w2 up
+# an 808 dies away by itself
+wait 7000
+peakreset
+wait 300
+expect peak_db_max -70
+shot wv_808.png
+tap EDIT
+tap EDIT
+tap EDIT
+shot wv_tone.png
+tap HOME
+# KEYS: SPACE PAD, its open chord
+turn ALGO 1
+turn PRESET -2
+# ORCHESTRE: comes in slowly, goes on, ends
+expect sound2.1.0 8
+expect sound2.3.5 52
+peakreset
+key w2 down
+wait 1500
+expect peak_db_min -36
+key w2 up
+turn PRESET -6
+expect sound2.1.1 9
+peakreset
+key w2 down
+wait 900
+expect peak_db_min -36
+key w2 up
+# FERRAILLE: A POS and B POS on the first page, KNOB 3 and 4
+turn PRESET -1
+expect sound2.1.0 5
+expect sound2.3.5 50
+wait 100
+shot wv_keys.png
+turn K3 5
+expect sound2.3.5 55
+peakreset
+key w2 down
+wait 800
+expect peak_db_min -36
+key w2 up
+tap HOME
+# LEAD: RAVE RISE is the last, HOOVER and FERRAILLE before it
+turn ALGO 1
+turn PRESET -6
+expect sound2.4.0 7
+expect sound2.5.7 32
+expect sound5.4.2 0
+peakreset
+key w2 down
+wait 800
+expect peak_db_min -36
+key w2 up
+turn PRESET -1
+expect sound2.4.0 6
+# it starts without the delay, which comes back with another preset
+expect sound5.4.2 0
+expect sound2.5.7 82
+wait 100
+shot wv_hoover.png
+peakreset
+key w2 down
+wait 800
+expect peak_db_min -36
+key w2 up
+wait 400
+key w4 down
+wait 60
+key w5 down
+wait 100
+key w4 up
+wait 60
+key w5 up
+turn PRESET -1
+expect sound2.4.0 5
+expect sound5.4.2 70
+expect sound2.5.7 0
+expect sound2.5.5 50
+wait 100
+shot wv_lead.png
+# on an ENV page, the page stays the same one; another sound: no WAVE page left
+tap ENV
+turn PRESET 8
+expect sound2.4.0 1
+expect sound2.5.5 0
+wait 100
+shot wv_none.png
+wait 7000
+peakreset
+wait 300
+expect peak_db_max -70

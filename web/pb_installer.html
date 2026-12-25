@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only. PocketBrut's installer, on Felucca's / X0X's update protocol (Leo Kuroshita, charlesvestal) -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installer PocketBrut</title>
+<style>
+body{margin:0;background:#ece4d6;color:#2b2622;font:18px/1.5 "Segoe UI",Arial,sans-serif}
+main{max-width:640px;margin:auto;padding:36px 20px 60px}h1{font-size:36px;margin:0 0 6px;line-height:1.1}h2{font-size:24px;margin:44px 0 8px}
+ol{padding-left:24px}li{margin:6px 0}
+button{font:inherit;font-weight:700;font-size:22px;background:#c94a14;color:#fff;border:0;border-radius:12px;padding:16px 28px;cursor:pointer}
+button.s{font-size:18px;padding:12px 20px;background:#5a4a3c}button:disabled{opacity:.4;cursor:default}
+progress{width:100%;height:18px;margin:18px 0 4px;accent-color:#1a7a74}
+#st{font-size:22px;font-weight:700;min-height:1.5em;margin:8px 0}#st.bad{color:#a81c30}#st.ok{color:#14645f}
+.m{color:#5f574e;font-size:16px}pre{font-size:13px;color:#5f574e;white-space:pre-wrap}input{font:inherit;font-size:16px;max-width:100%}
+:focus-visible{outline:3px solid #1f8a83;outline-offset:2px}
+</style></head><body><main>
+<h1>Installer PocketBrut @@VER@@</h1>
+<p>Le firmware est déjà dans cette page. Ouvre-la avec Chrome ou Edge.</p>
+<ol><li>Ferme Cubase, M-Flasher et les autres onglets qui parlent au FM-1.</li>
+<li>Branche le FM-1 en USB, directement sur le PC, et allume-le.</li>
+<li>Clique sur Installer et accepte l'accès MIDI.</li>
+<li>Si une autre page d'installation est ouverte, ferme-la.</li>
+<li>Ne débranche rien jusqu'à « C'est installé ».</li></ol>
+<p><button id="go" disabled>Installer</button></p>
+<progress id="bar" max="100" value="0" aria-label="Avancement"></progress>
+<p id="st" role="status"></p>
+<p class="m">PocketBrut tourne sur un vrai FM-1. Si tu l'as déjà, appuie sur SAVE avant la mise à jour : ton morceau reste. Si tu viens de X0X ou d'un autre firmware, tes patterns ne seront pas repris.</p>
+<h2>Revenir au firmware d'origine</h2>
+<p>Choisis ton fichier M-VAVE V15 (.fwsc), puis clique. Le FM-1 reprend son état d'usine.</p>
+<p><input type="file" id="f" accept=".fwsc"></p><p><button id="back" class="s" disabled>Remettre l'origine</button></p>
+<pre id="log"></pre>
+</main>
+<script type="module">
+/*LIB*/
+const $=i=>document.getElementById(i),say=(t,c='')=>{$('st').textContent=t;$('st').className=c};
+const raw=Uint8Array.from(atob("@@PKG@@"),c=>c.charCodeAt(0)),product="@@PRODUCT@@";
+const T={notfound:"Je ne trouve pas le FM-1. Vérifie que le câble USB passe bien les données, ferme les autres logiciels MIDI, puis reclique.",
+model:"L'appareil branché n'est pas un FM-1.",stopped:"Ça s'est arrêté. Débranche et rebranche l'USB, puis reclique : ça reprend.",
+lost:"La connexion USB a coupé. Rebranche, puis reclique.",noloader:"Le FM-1 en mode mise à jour ne répond pas. Débranche et rebranche l'USB, puis reclique : il attend la suite.",
+noreturn:"L'écriture est finie, mais le FM-1 n'est pas revenu. Éteins-le et rallume-le.",mismatch:"L'écriture est finie, mais le FM-1 annonce une autre version : ",badreq:"Le FM-1 demande quelque chose d'inattendu. Rebranche, puis reclique."};
+const STOCK={"db1642b2b6fa5c2cccb11ffd13878068bb28601678d3644049f99dc40e7edb8a":"V15","d017fb65e70aca97ee29d944470c3515a74581df5c0576bf70de917c7b2b61d5":"V16"};
+let busy=false,stock=null,ok=false;
+addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
+const btn=()=>{$('go').disabled=busy||!ok;$('back').disabled=busy||!stock};
+if(!navigator.requestMIDIAccess)say("Ce navigateur ne sait pas parler au FM-1. Ouvre ce fichier avec Chrome ou Edge.",'bad');
+else if(productOf(raw)!==product)say("Le fichier est abîmé. Reprends-le.",'bad');
+else{ok=true;say("Prêt.")}
+btn();
+async function run(img,prod,isStock){
+ let midi;try{midi=await navigator.requestMIDIAccess({sysex:true})}catch(e){say("L'accès MIDI a été refusé. Autorise-le à gauche de la barre d'adresse, puis reclique.",'bad');return}
+ busy=true;btn();$('log').textContent='';say("Je cherche le FM-1…");
+ const done=()=>{$('bar').value=100;say(isStock?"C'est fait. Le FM-1 a redémarré avec son firmware d'origine.":"C'est installé. Appuie sur PLAY, puis joue.",'ok')};
+ let up;try{
+  up=new Updater(midi,t=>$('log').textContent+=t+'\n');const step=(k,a)=>{
+   if(k==='start')say("FM-1 trouvé ("+a+"). C'est parti.");
+   if(k==='verify'){$('bar').value=a/12.41;say("Vérification…")}
+   if(k==='loader')say("Le FM-1 passe en mode mise à jour…");
+   if(k==='write'){$('bar').value=(74+a)/12.41;say("Écriture… "+Math.min(99,Math.floor((74+a)/12.41))+" %. Ne débranche pas.")}
+   if(k==='reboot')say("Redémarrage…");if(k==='done')done();
+   if(k!=='verify'&&k!=='write')$('log').textContent+=k+' '+(a??'')+'\n'};
+  const ota=await up.find(id=>/^ota-/i.test(id.model));
+  if(ota){ota.link.close();if(await up.resume(img,step))done();else say(T.stopped,'bad')}
+  else await up.install(img,prod,step);
+ }catch(e){
+  if(e.code==='notfound'){const s=(up&&up.seen)||[],m=s.filter(x=>/^(entrée|sortie)/.test(x)&&/connected/.test(x)&&!/disconnected/.test(x));
+   say(!m.length?"Windows ne voit aucun appareil MIDI. Rallume le FM-1, change de câble ou de prise USB, puis reclique.":
+    up.busy?"Je vois le FM-1, mais un autre logiciel le garde pour lui. Ferme Cubase, M-Flasher et tous les onglets Chrome, ou redémarre le PC, puis reclique.":
+    "Je ne trouve pas le FM-1 parmi les appareils MIDI. La liste est en bas : envoie-la-moi.",'bad');
+   $('log').textContent+=(s.length?s.join('\n'):'aucun port MIDI')+'\n'}
+  else if(isStock&&e.code==='mismatch')done();
+  else if(isStock&&e.code==='stopped'&&e.step===1)say("Rien n'a été écrit : ce FM-1 n'accepte pas cette version. Essaie avec l'autre fichier M-VAVE (V15 ou V16).",'bad');
+  else say(T[e.code]?T[e.code]+(e.detail||''):"Erreur : "+e.message,'bad');
+  $('log').textContent+=String(e.stack||e)+'\n'}
+ busy=false;btn()}
+$('go').onclick=()=>run(logicalImage(raw),product,false);
+$('back').onclick=()=>stock&&run(stock.i,stock.p,true);
+$('f').onchange=async e=>{stock=null;btn();const f=e.target.files[0];if(!f)return;const r=new Uint8Array(await f.arrayBuffer());
+ const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',r))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ if(!STOCK[h]){say("Ce n'est pas un fichier M-VAVE FM-1 V15 ou V16.",'bad');return}
+ stock={i:logicalImage(r),p:productOf(r)};say("Fichier M-VAVE "+STOCK[h]+" reconnu. Clique sur Remettre l'origine.");btn()};
+</script></body></html>

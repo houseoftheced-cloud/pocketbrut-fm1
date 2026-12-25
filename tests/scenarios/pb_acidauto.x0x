@@ -1,0 +1,54 @@
+# PocketBrut: a knob of the ARP's page turns the ARP on (LEAD and BASS); an acid line brings its page to FX
+wait 300
+turn ALGO 1
+expect part 2
+turn PRESET 1
+tap ARP
+expect sound2.0.12 0
+turn K1 1
+expect sound2.0.12 1
+tap ARP
+expect sound2.0.12 0
+turn K1 9
+expect sound2.0.12 1
+tap ARP
+expect sound2.0.12 0
+turn K2 -3
+expect sound2.0.12 1
+turn ALGO 1
+turn ALGO 1
+expect part 4
+turn PRESET 1
+tap ARP
+tap ARP
+expect sound2.4.12 0
+# the other pages leave it as it is
+tap EDIT
+turn K1 1
+turn K2 3
+expect sound2.4.12 0
+tap ARP
+tap ARP
+expect sound2.4.12 0
+turn K2 1
+expect sound2.4.12 1
+tap ARP
+turn K3 1
+expect sound2.4.12 1
+tap ARP
+expect sound2.4.12 0
+# a key held while it comes on: it is let go cleanly
+key w4 down
+wait 400
+turn K1 9
+expect sound2.4.12 1
+tap FX
+turn K1 9
+expect sound2.7.0 73
+wait 2000
+key w4 up
+wait 6000
+peakreset
+wait 400
+expect peak_db_max -70
+expect bassnotes 0

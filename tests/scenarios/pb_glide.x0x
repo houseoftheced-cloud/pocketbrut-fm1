@@ -1,0 +1,50 @@
+# PocketBrut: the LEAD: GLIDE and VIBRATO; a key let go gives the one still held back; ARP runs through the keys held
+wait 300
+turn ALGO 1
+turn ALGO 1
+turn ALGO 1
+expect part 4
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+expect sound2.5.3 60
+expect sound2.5.4 54
+tap EDIT
+tap EDIT
+tap EDIT
+wait 1500
+shot glide.png
+key w4 down
+wait 300
+key w6 down
+wait 300
+key w6 up
+wait 300
+peakreset
+wait 300
+expect peak_db_min -50
+key w4 up
+wait 9000
+peakreset
+wait 500
+expect peak_db_max -70
+# with ARP, two keys, OCT moved while they are held: nothing stays
+tap ARP
+key w4 down
+key w6 down
+wait 500
+tap OCT+
+wait 300
+key w6 up
+wait 300
+key w4 up
+wait 9000
+peakreset
+wait 500
+expect peak_db_max -70

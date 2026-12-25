@@ -1,0 +1,29 @@
+# PocketBrut: chords played apart are recorded where they are played, never one behind the other
+wait 300
+turn ALGO 2
+# REC alone: the first chord starts the take
+tap REC
+key w2 down
+wait 250
+expect playing 1
+key w2 up
+wait 450
+key w4 down
+wait 250
+key w4 up
+wait 300
+expect notes 2
+expect gate1.0 1
+expect gate1.3 0
+expect gate1.4 0
+expect gate1.6 1
+expect gate1.9 0
+shot keysrec.png
+# PLAY by mistake: it stops, and the keys only play
+tap PLAY
+wait 200
+expect rec 0
+tapkey w6
+tapkey w7
+expect notes 2
+expect playing 0

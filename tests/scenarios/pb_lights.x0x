@@ -1,0 +1,94 @@
+# PocketBrut: the keys' lights: what was played, dim, bright as it passes; on an empty instrument, the others' notes
+wait 300
+turn ALGO 2
+leds
+line 1 0 52 8
+line 1 8 55 8
+wait 400
+leds
+expect dimkeys 1
+expect litkeys 0
+tap PLAY
+wait 300
+leds
+expect litkeys 1
+wait 960
+leds
+expect litkeys 1
+turn ALGO 1
+wait 300
+leds
+turn ALGO -2
+wait 300
+leds
+tap PLAY
+tap HOME
+wait 300
+leds
+press HOME
+wait 100
+leds
+release HOME
+# stopped: coming back to an instrument, its notes in order, silently; then the next one to play blinks
+tap EDIT
+turn ALGO 1
+line 1 0 52 2
+line 1 2 55 2
+line 1 4 57 2
+line 1 6 50 2
+line 1 8 50 0
+wait 500
+turn ALGO -1
+wait 300
+turn ALGO 1
+expect part 3
+wait 100
+leds
+wait 420
+leds
+wait 420
+leds
+wait 420
+leds
+wait 500
+shot remind.png
+tapkey w6
+wait 20
+shot name.png
+tapkey w8
+wait 200
+leds
+wait 250
+leds
+# through the drums and back: shown again
+tap EDIT
+turn ALGO -2
+wait 300
+turn ALGO 2
+wait 200
+leds
+expect dimkeys 1
+expect litkeys 0
+wait 420
+leds
+# another pattern has its own notes; back on the first, the first's
+wait 3000
+press HOME
+tapkey w1
+release HOME
+wait 200
+line2 1 0 52 4
+line2 1 4 57 4
+wait 300
+leds
+expect alldim 2
+wait 1500
+press HOME
+tapkey w0
+release HOME
+wait 200
+leds
+expect dimkeys 1
+expect litkeys 0
+wait 420
+leds

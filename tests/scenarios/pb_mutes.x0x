@@ -1,0 +1,21 @@
+# PocketBrut: HOME + black 1-4 silences each part, the LEAD and its arpeggio too
+wait 300
+turn ALGO 3
+tap SEQ
+turn K2 1
+turn K4 11
+tap PLAY
+wait 2500
+press HOME
+tapkey b3
+release HOME
+wait 9000
+peakreset
+wait 2500
+expect peak_db_max -70
+press HOME
+tapkey b3
+release HOME
+wait 2500
+expect peak_db_min -40
+tap PLAY

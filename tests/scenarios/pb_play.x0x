@@ -1,0 +1,47 @@
+# PocketBrut: navigation, the count-in and the quantizer
+wait 300
+# HOME, then black 1-5: the part; HOME held + black: its mute
+tap HOME
+tapkey b2
+expect part 3
+expect view 1
+press HOME
+tapkey b1
+release HOME
+expect part 3
+expect mute 4194304
+press HOME
+tapkey b1
+release HOME
+tap HOME
+shot nav_home.png
+turn ALGO -1
+expect part 2
+# REC + PLAY: a bar of count, then it plays (125 BPM: 1920 ms)
+tap SEQ
+turn SELECT 1
+shot rec_page.png
+tap REC
+tap PLAY
+wait 1000
+expect playing 0
+wait 700
+# 60 ms before the start: step 1
+wait 60
+key w4 down
+wait 150
+expect playing 1
+key w4 up
+expect gate0.0 1
+expect gate0.15 0
+# a key a little before the third step: that step, not the second
+wait 160
+expect playhead0 2
+key w6 down
+wait 60
+key w6 up
+expect gate0.1 0
+expect gate0.2 1
+expect gate0.3 0
+tap REC
+tap PLAY

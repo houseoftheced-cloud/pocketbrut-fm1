@@ -1,0 +1,294 @@
+# PocketBrut: REC armed, stopped: the key that starts the take is kept as long as it is held, on every instrument and
+# whatever the instant (it was sometimes cut to one step)
+wait 300
+turn ALGO 1
+wait 1500
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate0.1 2
+expect gate0.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1503
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate0.1 2
+expect gate0.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1507
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate0.1 2
+expect gate0.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1511
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate0.1 2
+expect gate0.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1516
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate0.1 2
+expect gate0.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1522
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate0.1 2
+expect gate0.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+turn ALGO 1
+wait 1500
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate1.1 2
+expect gate1.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1503
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate1.1 2
+expect gate1.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1507
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate1.1 2
+expect gate1.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1511
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate1.1 2
+expect gate1.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1516
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate1.1 2
+expect gate1.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1522
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate1.1 2
+expect gate1.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+turn ALGO 1
+wait 1500
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate2.1 2
+expect gate2.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1503
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate2.1 2
+expect gate2.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1507
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate2.1 2
+expect gate2.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1511
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate2.1 2
+expect gate2.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1516
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate2.1 2
+expect gate2.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0
+wait 1522
+tap REC
+key w4 down
+wait 1500
+key w4 up
+wait 90
+expect gate2.1 2
+expect gate2.10 2
+tap REC
+tap PLAY
+press SAVE
+tap REC
+release SAVE
+tap SEL
+wait 100
+expect notes 0

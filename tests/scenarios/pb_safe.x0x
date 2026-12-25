@@ -1,0 +1,38 @@
+# PocketBrut: no gesture takes notes away, or changes screen, by surprise
+shot boot.png
+wait 2000
+tapkey w0
+line 0 0 45 4
+turn ALGO 1
+tap EDIT
+expect notes 1
+press ENV
+tap OCT+
+release ENV
+press LFO
+tap OCT+
+release LFO
+expect notes 1
+tap HOME
+expect view 0
+press HOME
+turn K1 5
+release HOME
+expect view 0
+turn ALGO -1
+tap GLO
+tapkey w5
+tap HOME
+expect drumhits1 1
+# the mixer: the white keys play, and write nothing
+turn ALGO 1
+tap HOME
+tap HOME
+expect view 3
+tapkey w5
+expect notes 1
+tap GLO
+tap SEL
+wait 100
+expect drumhits1 1
+expect notes 1

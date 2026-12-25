@@ -1,0 +1,62 @@
+# PocketBrut: BUILD, HOME held + KNOB 2: up, down; HOME let go: the drop, on the bar's first beat; a touch: no drop; nothing written
+wait 300
+turn ALGO 1
+turn ALGO 1
+turn ALGO 1
+snapproj
+press HOME
+turn K2 9
+release HOME
+expect build 0
+tap REC
+tap REC
+tap PLAY
+wait 400
+# where one is does not change
+expect part 4
+press HOME
+turn K2 30 30
+wait 600
+shot bd1.png
+# held: it waits, however long
+wait 3000
+release HOME
+expect build 200
+expect part 4
+wait 100
+shot bd2.png
+wait 2100
+expect build 0
+# down, fast or slow, HOME still held: it only goes back
+press HOME
+turn K2 40 20
+turn K2 -60 10
+expect build 0
+release HOME
+expect build 0
+# a touch: no drop
+press HOME
+turn K2 3 40
+release HOME
+expect build 0
+# one's mind changed: up again, then down
+press HOME
+turn K2 40 20
+release HOME
+expect build 200
+press HOME
+turn K2 2 20
+turn K2 -60 20
+release HOME
+expect build 0
+press HOME
+turn K2 40 20
+release HOME
+tap PLAY
+wait 100
+expect build 0
+wait 9000
+peakreset
+wait 400
+expect peak_db_max -70
+expect projsame 1

@@ -1,0 +1,55 @@
+# PocketBrut: SEQ on the drums: a cursor. KNOB 1 step, 2 sound, 3 move, 4 the hit and its velocity
+wait 300
+turn ALGO 1
+turn ALGO -1
+expect part 0
+tap SEQ
+expect hitvel0.4 0
+turn K1 4
+turn K4 1
+expect hitvel0.4 70
+turn K4 1
+turn K4 1
+expect hitvel0.4 90
+wait 900
+shot dc1.png
+turn K3 1
+expect hitvel0.4 0
+expect hitvel0.5 90
+turn K3 -1
+expect hitvel0.4 90
+turn K2 1
+turn K4 1
+expect hitvel1.4 70
+turn K4 -1
+turn K4 -1
+turn K4 -1
+expect hitvel1.4 40
+turn K1 4
+turn K4 1
+turn K1 40
+expect hitvel1.8 70
+turn K1 -12
+wait 900
+shot dc2.png
+# off and on again: the usual velocity
+turn K1 1
+tapkey w4
+expect hitvel1.4 0
+tapkey w4
+expect hitvel1.4 70
+# all the way down: no hit
+turn K4 -1
+turn K4 -1
+turn K4 -1
+turn K4 -1
+turn K4 -1
+turn K4 -1
+turn K4 -1
+expect hitvel1.4 0
+# BARS repeats the velocities too
+tap SEQ
+tap SEQ
+turn K1 1
+expect hitvel0.4 90
+expect hitvel0.20 90

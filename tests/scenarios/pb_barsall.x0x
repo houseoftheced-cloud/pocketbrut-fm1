@@ -1,0 +1,43 @@
+# PocketBrut: BARS sets the length of every part, from any of them; shorter then longer again loses no notes
+wait 300
+tapkey w0
+tapkey w8
+expect barsall 16
+tap SEQ
+tap SEQ
+tap SEQ
+turn K1 2
+expect barsall 64
+expect drumhits1 8
+turn K1 -1
+expect barsall 32
+turn K1 -1
+expect barsall 16
+expect drumhits1 2
+# a hit of its own in bar 1 after the cut: the longer loop has it everywhere
+tapkey w4
+turn K1 2
+expect drumhits1 12
+# notes of its own in the later bars come back
+tapkey w5
+expect drumhits1 13
+turn K1 -2
+expect barsall 16
+turn K1 2
+expect barsall 64
+expect drumhits1 13
+# from the keys
+turn ALGO 2
+tap HOME
+tap SEQ
+tap SEQ
+tap SEQ
+shot bk.png
+turn K1 -2
+expect barsall 16
+turn K1 3
+expect barsall 64
+expect chain 2
+turn K1 -3
+expect chain 1
+expect barsall 16

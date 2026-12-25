@@ -1,0 +1,141 @@
+<title>PocketBrut simulateur</title>
+<meta name="claude:search" content="Simulateur jouable de PocketBrut, un firmware de groovebox pour le petit synthé FM-1. On clique les vrais boutons, potards et touches, on entend le son, et on choisit parmi quatre looks d'écran. Batterie, basse synthwave, clavier à accords, lead avec arpégiateur.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ece4d6;--ink:#2b2622;--mut:#5f574e;--card:#f7f2ea;--hot:#e8642c}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.5 "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding-block:22px 48px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:36px;line-height:1.05;margin:0}h2{font-size:23px;margin:34px 0 10px}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
+header p{margin:0;color:var(--mut);flex:1 1 240px}
+button{font:inherit;color:inherit;cursor:pointer}
+.b{background:var(--card);border:1px solid #b9ad9b;border-radius:10px;min-height:44px;padding:6px 16px}
+.b.go{background:var(--hot);border-color:var(--hot);color:#160502;font-weight:700}
+:focus-visible{outline:3px solid #1f8a83;outline-offset:2px}
+.box{overflow-x:auto}
+#dev{position:relative;min-width:660px;aspect-ratio:1000/640;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#dev svg{position:absolute;inset:0;width:100%;height:100%}
+#scr{position:absolute;left:31.3%;top:8.6%;width:21%;height:32.8%;image-rendering:pixelated;border-radius:4px;background:#ece4d6}
+.c{cursor:pointer;touch-action:none}.k{cursor:ns-resize;touch-action:none}
+.on .f{fill:#ffb256}.on text{fill:#1b1205}.dim .f{fill:#8a6a45}.held .f{stroke:#e8642c;stroke-width:4}.lock .f{stroke:#ff5a3c;stroke-width:5}
+#off{position:absolute;inset:0;display:grid;place-items:center;background:#ece4d680;border-radius:44px}
+#off .b{font-size:24px;padding:14px 34px}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px}#hold[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#160502;font-weight:700}
+#msg{margin:0;flex:1 1 240px;color:var(--mut)}
+.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.looks button{background:none;border:3px solid transparent;border-radius:14px;padding:6px;text-align:left;font-weight:700;font-size:19px}
+.looks img{width:100%;display:block;border-radius:8px;image-rendering:pixelated;margin-bottom:6px}
+.looks [aria-pressed=true]{border-color:var(--hot)}
+.looks span{display:block;font-weight:500;font-size:15px;color:var(--mut);line-height:1.3}
+ol{margin:0;padding-left:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 40px}
+li{padding-left:4px}li b{font-weight:700}
+.note{color:var(--mut);max-width:75ch}kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border-radius:5px;padding:1px 6px}
+@media(max-width:640px){.looks{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:32px}}
+</style>
+<main>
+<header><h1>PocketBrut 0.9.22</h1><p>Le même code que celui prévu pour ton FM-1, à jouer à la souris, au doigt ou au clavier.</p>
+<button class="b" id="demo">Remettre la boucle</button><button class="b" id="clr">Tout vider</button></header>
+<div class="box"><div id="dev"><svg id="p" viewBox="0 0 1000 640" aria-label="Façade du FM-1"></svg><canvas id="scr" width="240" height="240"></canvas>
+<div id="off"><button class="b go" id="go">Allumer</button></div></div></div>
+<div class="row"><button class="b" id="hold" aria-pressed="false">Tenir un bouton</button><p id="msg" role="status">Clique sur Allumer : la boucle démarre toute seule.</p></div>
+<h2>Choisis la tête qu'il aura</h2>
+<div class="looks" id="looks"></div>
+<h2>À essayer</h2>
+<ol>
+<li><b>HOME</b>, puis touche noire 1, 2, 3 ou 4 : batterie, basse, clavier, lead.</li>
+<li>Tourne <b>PRESETS</b> : le son de l'instrument change tout de suite.</li>
+<li><b>EDIT</b>, <b>ENV</b>, <b>LFO</b>, <b>FX</b> : le son, l'enveloppe, le mouvement et les effets de l'instrument choisi. Rappuie pour la page suivante.</li>
+<li>Va sur la basse et tiens une touche : elle bat toute seule en rythme. <b>EDIT</b> deux fois, puis KNOB 1 : le rythme. <b>ARP</b> l'éteint ou le rallume.</li>
+<li>Va sur le lead et tiens une touche : l'arpège tourne tout seul. <b>ARP</b> l'éteint ou le rallume.</li>
+<li>Le <b>PUMP</b>, tout le son qui respire avec le kick : <b>HOME</b> une fois, puis KNOB 4.</li>
+<li><b>HOME</b> deux fois : le mixer. Au bout de ses pages, avec SELECT : l'OTT et le master.</li>
+<li>L'overdub : sur le clavier, page EDIT, mets CHORD sur OFF. Puis <b>REC</b>, <b>PLAY</b>, et pose une note par tour.</li>
+<li>Écrire ta ligne : <b>REC</b>, <b>PLAY</b>, quatre clics, puis joue. <b>HOME</b> tenu + <b>REC</b> enlève la dernière note, encore <b>REC</b> celle d'avant. <b>SAVE</b> tenu + <b>REC</b>, puis <b>SEL</b> : tout effacer.</li>
+<li>Enregistrer plus long : <b>SEQ</b> trois fois (SEQ 3/3), <b>KNOB 1</b> BARS : 1, 2, 4, 8, 12 ou 16 mesures, pour tous les instruments.</li>
+<li>Placer des notes au potard, sur BASS, KEYS ou LEAD : appuie sur <b>SEQ</b>. <b>KNOB 1</b> se déplace, <b>KNOB 2</b> pose et accorde la note, <b>KNOB 3</b> la déplace, <b>KNOB 4</b> règle sa longueur ou l'enlève.</li>
+<li><b>SEQ</b>, sur BASS, KEYS et LEAD : les touches jouent, les knobs posent les notes. Sur la batterie, les touches blanches posent les coups.</li>
+</ol>
+<h2>Les gestes</h2>
+<p class="note">Potard : glisse vers le haut ou le bas, ou molette. Pour garder un bouton enfoncé : clique sur « Tenir un bouton », puis sur le bouton voulu. Un clic droit fait pareil. Reclique dessus pour le lâcher. Au clavier : touches blanches <kbd>A</kbd> à <kbd>I</kbd> puis <kbd>Q</kbd> à <kbd>K</kbd>, touches noires sur la rangée des chiffres, <kbd>Espace</kbd> pour PLAY, <kbd>Entrée</kbd> pour REC, <kbd>Échap</kbd> pour HOME.</p>
+<p class="note">Basé sur X0X de charlesvestal et Felucca de Leo Kuroshita (GPL-3.0). FM-1 est une marque de M-VAVE, sans lien avec ce projet.</p>
+</main>
+<script>{
+const WASM="@@WASM@@",IMGS=@@IMGS@@;
+class Dev{
+ async load(bytes,store){const w=new Proxy({clock_time_get:(a,b,o)=>{new DataView(this.x.memory.buffer).setBigUint64(o,0n,true);return 0},fd_write:(a,b,c,o)=>{new DataView(this.x.memory.buffer).setUint32(o,0,true);return 0}},{get:(t,k)=>t[k]||(()=>0)});
+  const m=await WebAssembly.compile(bytes),imp={};for(const i of WebAssembly.Module.imports(m))(imp[i.module]??={})[i.name]=w[i.name];
+  this.x=(await WebAssembly.instantiate(m,imp)).exports;this.x._initialize&&this.x._initialize();
+  const max=this.x.web_store_max();for(const o in store||{}){const b=store[o].subarray(0,max);new Uint8Array(this.x.memory.buffer,this.x.web_store(+o),b.length).set(b);this.x.web_store_set_len(+o,b.length)}
+  this.b=-1;this.s=this.x.web_store_writes();this.x.web_master(3400);this.x.web_boot()}
+ cmd(m){this.x[m[0]](...m.slice(1))}
+ fill(l,r){const n=l.length;for(let i=0;i<n;i+=1024){const k=Math.min(1024,n-i);this.x.web_render(k);l.set(new Float32Array(this.x.memory.buffer,this.x.web_out_l(),k),i);r.set(new Float32Array(this.x.memory.buffer,this.x.web_out_r(),k),i)}}
+ frame(){const x=this.x,o={b:x.web_lit_buttons()>>>0,k:x.web_lit_keys()>>>0,d:x.web_dim_keys()>>>0},n=x.web_blits();
+  if(n!==this.b){this.b=n;o.fb=new Uint16Array(x.memory.buffer,x.web_fb(),57600).slice()}
+  const w=x.web_store_writes();if(w!==this.s){this.s=w;o.st={};for(let i=0;i<x.web_nobj();i++){const l=x.web_store_len(i);if(l>=0)o.st[i]=new Uint8Array(x.memory.buffer,x.web_store(i),l).slice()}}return o}}
+const WORK='const Dev='+Dev.toString()+`;registerProcessor("pb",class extends AudioWorkletProcessor{constructor(){super();this.t=0;this.port.onmessage=async e=>{const m=e.data;if(m.load){try{const d=new Dev;await d.load(m.load,m.store);this.d=d;this.port.postMessage({ok:1})}catch(z){this.port.postMessage({err:String(z)})}}else this.d&&this.d.cmd(m)}}
+ process(i,o){if(this.d){this.d.fill(o[0][0],o[0][1]||new Float32Array(o[0][0].length));if(currentTime-this.t>.033){this.t=currentTime;this.port.postMessage(this.d.frame())}}return true}})`;
+const $=i=>document.getElementById(i),msg=t=>$('msg').textContent=t,NS='http://www.w3.org/2000/svg';
+const el=(t,a,p=$('p'))=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
+const txt=(p,x,y,s,z,f='#e8e8ea')=>{el('text',{x,y,'text-anchor':'middle','font-size':z,'font-weight':600,fill:f,'pointer-events':'none'},p).textContent=s};
+let send=()=>{};
+el('defs',{}).innerHTML='<linearGradient id="g" x2="0" y2="1"><stop stop-color="#f4eee3"/><stop offset="1" stop-color="#d9ccb6"/></linearGradient><linearGradient id="w" x2="0" y2="1"><stop stop-color="#efeeec"/><stop offset="1" stop-color="#c4c3c1"/></linearGradient>';
+el('rect',{x:4,y:4,width:992,height:632,rx:44,fill:'url(#g)',stroke:'#b9ad9b','stroke-width':2});
+el('rect',{x:300,y:42,width:236,height:236,rx:20,fill:'#3a332c'});
+// potards
+const knob=(x,y,r,l,role)=>{const g=el('g',{class:'k'});el('circle',{cx:x,cy:y,r:r+16,fill:'transparent'},g);el('circle',{cx:x,cy:y+3,r:r+4,fill:'#1d1e21'},g);el('circle',{cx:x,cy:y,r,fill:'#17181a',stroke:'#5a5d63','stroke-width':2},g);
+ const n=el('line',{x1:x,y1:y-r+4,x2:x,y2:y-r+14,stroke:'#fff','stroke-width':3,'stroke-linecap':'round'},g);txt(g,x,y-r-11,l,17,'#2b2622');
+ let a=0,acc=0,last=null,v=3400;
+ const turn=d=>{if(role<0){v=Math.max(0,Math.min(4096,v+d*120));send(['web_master',v])}else send(['web_enc',role,d]);a+=d*15;n.setAttribute('transform',`rotate(${a} ${x} ${y})`)};
+ g.addEventListener('pointerdown',e=>{g.setPointerCapture(e.pointerId);last=e.clientY-e.clientX;acc=0;e.preventDefault()});
+ g.addEventListener('pointermove',e=>{if(last===null)return;const p=e.clientY-e.clientX;acc+=last-p;last=p;const s=Math.trunc(acc/7);if(s){acc-=s*7;turn(s)}});
+ for(const t of['pointerup','pointercancel'])g.addEventListener(t,()=>last=null);
+ let wa=0;g.addEventListener('wheel',e=>{e.preventDefault();wa-=e.deltaY;const s=Math.trunc(wa/40);if(s){wa=0;turn(Math.sign(s))}},{passive:false})};
+knob(105,100,25,'VOLUME',-1);knob(215,100,25,'SELECT',0);knob(105,205,25,'PRESETS',2);knob(215,205,25,'ALGORITHM',1);
+for(let i=0;i<4;i++)knob(610+i*104,100,24,'KNOB '+(i+1),3+i);
+// boutons et touches : bits tenus par pointeur, par verrou, par clavier
+const mk=(fn)=>{const o={ptr:new Map,lock:0,kb:0,els:{}};o.sync=()=>{let m=o.lock|o.kb;for(const b of o.ptr.values())m|=1<<b;send([fn,m]);for(const b in o.els){o.els[b].classList.toggle('held',!!(m>>b&1));o.els[b].classList.toggle('lock',!!(o.lock>>b&1))}};return o};
+const B=mk('web_buttons'),K=mk('web_keys');
+let arm=0;const setArm=v=>{arm=v;$('hold').setAttribute('aria-pressed',!!v)};
+$('hold').onclick=()=>{setArm(!arm);msg(arm?'Clique sur le bouton à garder enfoncé, ou sur la touche.':'')};
+const bind=(o,g,b,lk)=>{o.els[b]=g;g.addEventListener('pointerdown',e=>{e.preventDefault();if(o.lock>>b&1){o.lock&=~(1<<b);o.sync();return}if(lk&&(e.button===2||arm)){o.lock|=1<<b;setArm(0);msg('Bouton tenu. Reclique dessus pour le lâcher.');o.sync();return}g.setPointerCapture(e.pointerId);o.ptr.set(e.pointerId,b);o.sync()});
+ for(const t of['pointerup','pointercancel'])g.addEventListener(t,e=>{if(o.ptr.has(e.pointerId))setTimeout(()=>{o.ptr.delete(e.pointerId);o.sync()},50)})};
+$('dev').addEventListener('contextmenu',e=>e.preventDefault());
+const btn=(x,y,w,h,l,b)=>{const g=el('g',{class:'c'});el('rect',{x,y:y+3,width:w,height:h,rx:10,fill:'#111'},g);el('rect',{x,y,width:w,height:h,rx:10,fill:'#33363b',stroke:'#55585e','stroke-width':1.5,class:'f'},g);txt(g,x+w/2,y+h/2+6,l,l.length>5?13:16);bind(B,g,b,1)};
+btn(66,262,88,42,'OCT-',12);btn(166,262,88,42,'OCT+',13);
+['FX','SEL','ENV','LFO','EDIT','GLO','HOME','SAVE','ARP','SEQ','PLAY','REC'].forEach((l,i)=>btn(576+i%6*65,170+(i/6|0)*62,57,50,l,i));
+const WK=[0,2,4,6,7,9,11,12,14,16,18,19,21,23,24,26],BK=[1,3,5,8,10,13,15,17,20,22,25],BA=[0,1,2,4,5,7,8,9,11,12,14];
+el('rect',{x:36,y:332,width:928,height:278,rx:20,fill:'#5a4a3c'});
+const key=(x,y,h,b,f,n)=>{const g=el('g',{class:'c'});el('rect',{x,y,width:44,height:h,rx:14,fill:f,class:'f'},g);if(n)txt(g,x+22,y+h/2+6,n,17,'#f1efec');bind(K,g,b,1)};
+WK.forEach((b,i)=>key(50+i*56.8,452,146,b,'url(#w)'));BA.forEach((a,i)=>key(78+a*56.8,346,94,BK[i],'#4b4e55',i+1));
+// écran, voyants, sauvegarde
+const cx=$('scr').getContext('2d'),im=cx.createImageData(240,240);let store={};
+try{const s=JSON.parse(localStorage.getItem('pocketbrut06')||'{}');for(const o in s)store[o]=Uint8Array.from(atob(s[o]),c=>c.charCodeAt(0))}catch{}
+const show=m=>{if(m.fb){const d=im.data;for(let i=0;i<57600;i++){const v=m.fb[i],c=(v&255)<<8|v>>8;d[i*4]=(c>>11)*255/31;d[i*4+1]=(c>>5&63)*255/63;d[i*4+2]=(c&31)*255/31;d[i*4+3]=255}cx.putImageData(im,0,0)}
+ for(const b in B.els)B.els[b].classList.toggle('on',!!(m.b>>b&1));for(const b in K.els){K.els[b].classList.toggle('on',!!(m.k>>b&1));K.els[b].classList.toggle('dim',!!(m.d>>b&1))}
+ if(m.st)try{const s={};for(const o in m.st){let t='';for(const c of m.st[o])t+=String.fromCharCode(c);s[o]=btoa(t)}localStorage.setItem('pocketbrut06',JSON.stringify(s))}catch{}};
+const looks=['Hardware','Darksynth','Chrome','Amber'],des=['Crème, une couleur par instrument','Noir et rouge','Gris argent et or','Afficheur orange sur noir'],ord=[0,1,2,3];
+let look=0,ready=0;try{look=+localStorage.getItem('pblook2')||0}catch{}
+$('looks').innerHTML=ord.map(i=>`<button id="look${i}" aria-pressed="${i==look}"><img src="${IMGS[i]}" alt="">${looks[i]}<span>${des[i]}</span></button>`).join('');
+const setLook=i=>{look=i;looks.forEach((n,k)=>$('look'+k).setAttribute('aria-pressed',k==i));send(['web_look',i]);try{localStorage.setItem('pblook2',i)}catch{}if(ready)$('dev').scrollIntoView({block:'nearest'})};
+looks.forEach((n,i)=>$('look'+i).onclick=()=>setLook(i));
+cx.fillStyle='#ece4d6';cx.fillRect(0,0,240,240);
+const tap=b=>{B.kb|=1<<b;B.sync();setTimeout(()=>{B.kb&=~(1<<b);B.sync()},90)};
+const start=async()=>{$('go').disabled=true;msg('Démarrage…');
+ const bytes=Uint8Array.from(atob(WASM),c=>c.charCodeAt(0)).buffer,had=Object.keys(store).length>0;
+ const ac=new AudioContext({sampleRate:44100,latencyHint:'interactive'});ac.resume();const out=ac.createGain();out.gain.value=2.3;out.connect(ac.destination);let why='';
+ try{if(!ac.audioWorklet)throw Error('pas de worklet');const u=URL.createObjectURL(new Blob([WORK],{type:'text/javascript'}));
+  await ac.audioWorklet.addModule(u);const n=new AudioWorkletNode(ac,'pb',{numberOfInputs:0,outputChannelCount:[2]});
+  await new Promise((ok,no)=>{n.port.onmessage=e=>{const m=e.data;m.ok?ok():m.err?no(Error(m.err)):show(m)};n.port.postMessage({load:bytes,store});setTimeout(()=>no(Error('délai')),8000)});
+  n.connect(out);send=m=>n.port.postMessage(m);window.PB='worklet'}
+ catch(e){why=e.message;window.PBwhy=why;const d=new Dev;await d.load(bytes,store);const n=ac.createScriptProcessor(1024,0,2);let t=0;
+  n.onaudioprocess=e=>{d.fill(e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1));if(++t%2)show(d.frame())};n.connect(out);send=m=>d.cmd(m);window.PB='script';window.PBn=n}
+ send(['web_look',look]);if(!had)send(['web_demo',1]);ready=1;$('off').hidden=true;$('off').style.display='none';msg('En marche. PLAY arrête et relance.');setTimeout(()=>tap(10),1700)};
+$('go').onclick=()=>start().catch(e=>{$('go').disabled=false;msg('Le simulateur ne démarre pas dans ce navigateur : '+e.message+'. Essaie Chrome ou Edge.')});
+$('demo').onclick=()=>{ready?send(['web_demo',1]):$('go').click()};$('clr').onclick=()=>{if(ready){send(['web_demo',0]);msg('Pattern vidé.')}};
+const KB={};['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK'].forEach((c,i)=>KB[c]=[K,WK[i]]);
+['1','2','3','4','5','6','7','8','9','0'].forEach((c,i)=>KB['Digit'+c]=[K,BK[i]]);KB.Minus=[K,BK[10]];KB.Space=[B,10];KB.Enter=[B,11];KB.Escape=[B,6];
+const kb=(e,d)=>{const m=KB[e.code];if(!ready||!m||d&&(e.ctrlKey||e.metaKey||e.altKey))return;if(document.activeElement?.tagName==='BUTTON')document.activeElement.blur();e.preventDefault();if(e.repeat)return;const[o,b]=m;if(d){o.kb|=1<<b;o.sync()}else setTimeout(()=>{o.kb&=~(1<<b);o.sync()},40)};
+addEventListener('keydown',e=>kb(e,1));addEventListener('keyup',e=>kb(e,0));addEventListener('blur',()=>{B.kb=K.kb=0;B.ptr.clear();K.ptr.clear();B.sync();K.sync()});
+}</script>

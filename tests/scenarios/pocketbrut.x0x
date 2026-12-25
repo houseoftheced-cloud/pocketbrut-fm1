@@ -1,0 +1,77 @@
+# PocketBrut: drums, KEYS chords, then the BASS, pulsed (Am F C G)
+wait 300
+tapkey b0
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
+tapkey b6
+tapkey w4
+tapkey w12
+tapkey b7
+tapkey w2
+tapkey w6
+tapkey w10
+tapkey w14
+turn ALGO 2
+expect part 3
+tap EDIT
+shot keys_sound.png
+tap SEQ
+tap SEQ
+spin K1 48
+line 1 0 57 16
+line 1 16 53 16
+line 1 32 60 16
+line 1 48 55 16
+expect gate1.0 1
+expect gate1.15 2
+expect gate1.16 1
+expect gate1.63 2
+turn ALGO -1
+expect part 2
+line 0 0 45 4
+line 0 6 48 2
+shot bass_line.png
+tap HOME
+tapkey b2
+press HOME
+turn SELECT -10
+release HOME
+param 5 2 0 92
+param 2 0 0 45
+wav pocketbrut.wav
+tap PLAY
+# 4 bars JUNO, the bass on the off-beats; then the acid; then SUPER with GRAIN and galloping bass; then FM + CRUSH
+wait 8300
+tapkey b2
+wait 1037
+param 2 0 0 52
+wait 1037
+param 2 0 0 59
+wait 1037
+param 2 0 0 66
+wait 1037
+param 2 0 0 73
+wait 1037
+param 2 0 0 80
+wait 1037
+param 2 0 0 86
+wait 1037
+param 2 0 0 92
+wait 1041
+param 2 0 0 70
+param 2 1 0 1
+param 2 1 4 85
+param 2 1 13 5
+param 2 1 15 90
+param 2 1 2 75
+wait 8300
+param 2 1 0 3
+param 2 1 4 70
+param 2 1 5 45
+param 2 1 13 4
+wait 8300
+tap PLAY
+wait 2500
+wavstop

@@ -1,0 +1,46 @@
+# PocketBrut: the BASS: ARP is its pulse's switch; stopped, a key held is pulsed too; let go, it ends
+wait 300
+turn ALGO 1
+expect part 2
+expect sound2.0.12 1
+tap ARP
+expect sound2.0.12 0
+tap ARP
+expect sound2.0.12 1
+tap OCT+
+expect bassnotes 0
+key w4 down
+wait 1500
+shot bass_key.png
+key w4 up
+wait 3000
+peakreset
+wait 500
+expect peak_db_max -70
+# a long note of the pattern, then nothing: the loop's second half is silent
+line 0 0 45 16
+line 0 32 45 4
+tap PLAY
+wait 6000
+tap PLAY
+wait 4000
+peakreset
+wait 500
+expect peak_db_max -70
+# every sound
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+expect sound2.0.12 0
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+expect sound2.0.12 1
+turn PRESET 1
+turn PRESET 7
+expect sound2.0.1 66
