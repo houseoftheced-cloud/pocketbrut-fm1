@@ -32,11 +32,12 @@ chords and a lead, all playing at once. Pick a sound, press REC, play.
 
 ## Install
 
-Download `PocketBrut-0.9.22.fwsc` from this repository's Releases page and install it with
-[The Firmware Hub](https://thefirmwarehub.com) or another FM-1 updater (Chrome or Edge, USB cable).
+From this repository's Releases page, download `PocketBrut-Installer-0.9.22.html`, open it in Chrome or Edge on a computer,
+plug the FM-1 in over USB and click Install. The `.fwsc` file is for other updaters, such as
+[The Firmware Hub](https://thefirmwarehub.com).
 Save your work first. PocketBrut does not open projects made with X0X.
 
-The [cheat sheet](docs/antiseche.pdf) (in French, 3 pages) lists the main gestures.
+The [cheat sheet](docs/cheatsheet.pdf) (3 pages, also [in French](docs/antiseche.pdf)) lists the main gestures.
 
 **Go back:** install the official M-VAVE V15 file, or any other FM-1 firmware, the same way.
 
