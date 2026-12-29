@@ -15,10 +15,9 @@ progress{width:100%;height:18px;margin:18px 0 4px;accent-color:#1a7a74}
 </style></head><body><main>
 <h1>Installer PocketBrut @@VER@@</h1>
 <p>Le firmware est déjà dans cette page. Ouvre-la avec Chrome ou Edge.</p>
-<ol><li>Ferme Cubase, M-Flasher et les autres onglets qui parlent au FM-1.</li>
+<ol><li>Ferme Cubase, M-Flasher et les autres onglets qui parlent au FM-1 (The Firmware Hub, une autre page d'installation).</li>
 <li>Branche le FM-1 en USB, directement sur le PC, et allume-le.</li>
 <li>Clique sur Installer et accepte l'accès MIDI.</li>
-<li>Si une autre page d'installation est ouverte, ferme-la.</li>
 <li>Ne débranche rien jusqu'à « C'est installé ».</li></ol>
 <p><button id="go" disabled>Installer</button></p>
 <progress id="bar" max="100" value="0" aria-label="Avancement"></progress>
@@ -38,39 +37,49 @@ model:"L'appareil branché n'est pas un FM-1.",stopped:"Ça s'est arrêté. Déb
 lost:"La connexion USB a coupé. Rebranche, puis reclique.",noloader:"Le FM-1 en mode mise à jour ne répond pas. Débranche et rebranche l'USB, puis reclique : il attend la suite.",
 noreturn:"L'écriture est finie, mais le FM-1 n'est pas revenu. Éteins-le et rallume-le.",mismatch:"L'écriture est finie, mais le FM-1 annonce une autre version : ",badreq:"Le FM-1 demande quelque chose d'inattendu. Rebranche, puis reclique."};
 const STOCK={"db1642b2b6fa5c2cccb11ffd13878068bb28601678d3644049f99dc40e7edb8a":"V15","d017fb65e70aca97ee29d944470c3515a74581df5c0576bf70de917c7b2b61d5":"V16"};
-let busy=false,stock=null,ok=false;
-addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
+let busy=false,writing=false,stock=null,ok=false,midi=null;
+// the FM-1 was not found: what to do about it. One look a click: opening and closing the ports in a loop while the FM-1
+// goes off and on froze Chrome on Windows
+const why=up=>{const m=((up&&up.seen)||[]).filter(x=>/^(entrée|sortie)/.test(x)&&/connected/.test(x)&&!/disconnected/.test(x));
+ return !m.length?"L'ordinateur ne voit pas le FM-1. Allume-le, ou essaie un autre câble ou une autre prise USB.":
+  !m.some(x=>PORTS.test(x))?"L'ordinateur voit d'autres appareils MIDI, mais pas le FM-1. Allume-le, puis vérifie le câble et la prise USB.":
+  up.busy?"Une autre page ou un autre logiciel garde le FM-1. Ferme les autres onglets (The Firmware Hub, une autre page d'installation), ton logiciel de musique et M-Flasher.":
+  "Le FM-1 est branché, mais il ne répond pas. Ferme les autres navigateurs, les autres pages d'installation et ton logiciel de musique. Puis éteins-le complètement et rallume-le : débrancher le câble ne suffit pas, il reste allumé sur sa batterie. Vérifie aussi le câble."};
+addEventListener('beforeunload',e=>{if(writing){e.preventDefault();e.returnValue=''}});
 const btn=()=>{$('go').disabled=busy||!ok;$('back').disabled=busy||!stock};
 if(!navigator.requestMIDIAccess)say("Ce navigateur ne sait pas parler au FM-1. Ouvre ce fichier avec Chrome ou Edge.",'bad');
 else if(productOf(raw)!==product)say("Le fichier est abîmé. Reprends-le.",'bad');
 else{ok=true;say("Prêt.")}
 btn();
 async function run(img,prod,isStock){
- let midi;try{midi=await navigator.requestMIDIAccess({sysex:true})}catch(e){say("L'accès MIDI a été refusé. Autorise-le à gauche de la barre d'adresse, puis reclique.",'bad');return}
  busy=true;btn();$('log').textContent='';say("Je cherche le FM-1…");
  const done=()=>{$('bar').value=100;say(isStock?"C'est fait. Le FM-1 a redémarré avec son firmware d'origine.":"C'est installé. Appuie sur PLAY, puis joue.",'ok')};
  let up;try{
-  up=new Updater(midi,t=>$('log').textContent+=t+'\n');const step=(k,a)=>{
+  const step=(k,a)=>{writing=true;
    if(k==='start')say("FM-1 trouvé ("+a+"). C'est parti.");
    if(k==='verify'){$('bar').value=a/12.41;say("Vérification…")}
    if(k==='loader')say("Le FM-1 passe en mode mise à jour…");
    if(k==='write'){$('bar').value=(74+a)/12.41;say("Écriture… "+Math.min(99,Math.floor((74+a)/12.41))+" %. Ne débranche pas.")}
    if(k==='reboot')say("Redémarrage…");if(k==='done')done();
    if(k!=='verify'&&k!=='write')$('log').textContent+=k+' '+(a??'')+'\n'};
+  // the access is asked for once a page: from a file on the disk the browser asks again at every request
+  const slow=setTimeout(()=>say("Le navigateur demande l'accès MIDI, en haut à gauche de la page : autorise-le. S'il n'affiche rien, ferme-le complètement, rouvre-le, puis rouvre cette page.",'bad'),6000);
+  try{midi=midi||await navigator.requestMIDIAccess({sysex:true})}
+  catch(e){clearTimeout(slow);say("L'accès MIDI a été refusé. Autorise-le à gauche de la barre d'adresse, puis reclique.",'bad');busy=false;btn();return}
+  clearTimeout(slow);
+  up=new Updater(midi,t=>$('log').textContent+=t+'\n');
   const ota=await up.find(id=>/^ota-/i.test(id.model));
-  if(ota){ota.link.close();if(await up.resume(img,step))done();else say(T.stopped,'bad')}
+  if(ota){ota.link.close();writing=true;if(await up.resume(img,step))done();else say(T.stopped,'bad')}
   else await up.install(img,prod,step);
  }catch(e){
-  if(e.code==='notfound'){const s=(up&&up.seen)||[],m=s.filter(x=>/^(entrée|sortie)/.test(x)&&/connected/.test(x)&&!/disconnected/.test(x));
-   say(!m.length?"Windows ne voit aucun appareil MIDI. Rallume le FM-1, change de câble ou de prise USB, puis reclique.":
-    up.busy?"Je vois le FM-1, mais un autre logiciel le garde pour lui. Ferme Cubase, M-Flasher et tous les onglets Chrome, ou redémarre le PC, puis reclique.":
-    "Je ne trouve pas le FM-1 parmi les appareils MIDI. La liste est en bas : envoie-la-moi.",'bad');
+  if(e.code==='notfound'){const s=(up&&up.seen)||[];
+   say(why(up)+" Puis reclique. Si ça ne marche toujours pas, envoie-moi la liste en bas.",'bad');
    $('log').textContent+=(s.length?s.join('\n'):'aucun port MIDI')+'\n'}
   else if(isStock&&e.code==='mismatch')done();
   else if(isStock&&e.code==='stopped'&&e.step===1)say("Rien n'a été écrit : ce FM-1 n'accepte pas cette version. Essaie avec l'autre fichier M-VAVE (V15 ou V16).",'bad');
   else say(T[e.code]?T[e.code]+(e.detail||''):"Erreur : "+e.message,'bad');
   $('log').textContent+=String(e.stack||e)+'\n'}
- busy=false;btn()}
+ busy=writing=false;btn()}
 $('go').onclick=()=>run(logicalImage(raw),product,false);
 $('back').onclick=()=>stock&&run(stock.i,stock.p,true);
 $('f').onchange=async e=>{stock=null;btn();const f=e.target.files[0];if(!f)return;const r=new Uint8Array(await f.arrayBuffer());

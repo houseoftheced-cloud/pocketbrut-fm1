@@ -1,0 +1,31 @@
+# 0.9.28: HOME twice: the four LEVELS, one a knob, whatever page of the mixer was left last
+wait 300
+turn ALGO 1
+turn ALGO 1
+expect part 3
+tap HOME
+tap HOME
+expect view 3
+turn SELECT 1
+turn SELECT 1
+wait 100
+shot mf1.png
+tap HOME
+tap HOME
+expect view 3
+expect sound5.3.0 72
+turn K3 5
+wait 100
+shot mf2.png
+expect sound5.3.0 77
+# from the 909's own mix, to KEYS: the LEVELS too
+turn ALGO -1
+turn ALGO -1
+turn SELECT 1
+turn SELECT 1
+turn ALGO 1
+turn ALGO 1
+wait 100
+turn K3 5
+wait 100
+expect sound5.3.0 82

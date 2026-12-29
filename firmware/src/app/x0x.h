@@ -18,7 +18,7 @@
 #define PROJ_MAGIC 0x50425031u           /* PocketBrut */
 #define PROJ_FORMAT 0x50u          /* PocketBrut's own: what X0X or another firmware left in the flash is not read */
 #define PROJ_STEREO 2u
-#define PROJ_SND_REV 12u                 /* 1: the 909 SD has a DECAY pot (index 3; LEVEL.. moved up one);
+#define PROJ_SND_REV 13u                 /* 1: the 909 SD has a DECAY pot (index 3; LEVEL.. moved up one);
                                           * 2: the master's one-knob COMP and FILTER, the delay's TAPE;
                                           * 3: the 909 BD has sends (REV, DLY at 8, 9; PAN moved to 10);
                                           * 4: the 808 BD too (REV, DLY at 7, 8; PAN moved to 9);

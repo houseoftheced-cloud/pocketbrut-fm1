@@ -77,7 +77,7 @@ void engine_sound_centre_drum_pans(sound_t *s);             /* every drum voice'
 void engine_drum(int kit, int voice, float vel);            /* play now (keys) */
 void engine_bass_on(int part, int note, int accent, int slide);
 void engine_bass_off(int part);
-void engine_lead_held(int note, int down);   /* the LEAD's keys under the fingers, for its ARP; note 0: none */
+void engine_lead_held(int keys_too, int note, int down);   /* the LEAD's keys (1: KEYS') under the fingers, for its ARP; note 0: none */
 int engine_rec_step(int track, int grid, int *ahead);       /* recording: the quantizer */
 void engine_rec_skip(int track, int voice, int step);
 void engine_count_in(int on);                               /* a bar of clicks, then the pattern starts */

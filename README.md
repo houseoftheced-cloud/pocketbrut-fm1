@@ -32,7 +32,7 @@ chords and a lead, all playing at once. Pick a sound, press REC, play.
 
 ## Install
 
-From this repository's Releases page, download `PocketBrut-Installer-0.9.27.html`, open it in Chrome or Edge on a computer,
+From this repository's Releases page, download `PocketBrut-Installer-0.9.29.html`, open it in Chrome or Edge on a computer,
 plug the FM-1 in over USB and click Install. The `.fwsc` file is for other updaters, such as
 [The Firmware Hub](https://thefirmwarehub.com).
 Save your work first. PocketBrut does not open projects made with X0X.
@@ -61,7 +61,7 @@ It is not affiliated with M-VAVE, Roland, or the authors above.
 
 ## Build
 
-See [BUILDING.md](BUILDING.md). In short: `bash build.sh --release 0.9.27`.
+See [BUILDING.md](BUILDING.md). In short: `bash build.sh --release 0.9.29`.
 
 ## Licence
 

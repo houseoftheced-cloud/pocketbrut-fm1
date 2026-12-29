@@ -1,0 +1,60 @@
+# 0.9.29: KEYS has the LEAD's arpeggiator: the ARP button, on any of its sounds; a held key plays its chord a note at a time
+wait 300
+turn ALGO 1
+turn ALGO 1
+expect part 3
+expect sound2.1.12 0
+expect sound2.1.14 2
+expect sound2.1.15 1
+tap ARP
+expect view 1
+expect sound2.1.12 1
+wait 100
+shot ka1.png
+# another sound: it stays on
+turn PRESET 1
+expect sound2.1.12 1
+peakreset
+key w5 down
+wait 1500
+expect peak_db_min -40
+# stopped at once when the key is up, on nothing left hanging
+key w5 up
+wait 5000
+peakreset
+wait 300
+expect peak_db_max -60
+# three keys, one let go: it runs on; all up: silent
+key w3 down
+key w5 down
+key w7 down
+wait 600
+key w7 up
+wait 400
+key w3 up
+key w5 up
+wait 5000
+peakreset
+wait 300
+expect peak_db_max -60
+# off: chords again
+tap ARP
+expect sound2.1.12 0
+wait 100
+# turning one of its knobs: on
+tap ARP
+tap ARP
+turn K1 1
+expect sound2.1.12 1
+expect sound2.1.13 1
+# an older project: it comes with the ARP off, at rest
+param 2 1 14 0
+param 2 1 15 0
+sndrev 12
+tap SAVE
+wait 300
+reboot
+wait 300
+expect sound2.1.12 0
+expect sound2.1.14 2
+expect sound2.1.15 1

@@ -126,6 +126,9 @@ async function handshake(link, tries = 3) {
   return null;
 }
 
+// how an FM-1's MIDI port may be called
+const PORTS = /fm-?1|m-?vave|felucca|x0x|pocket|\bota|composite|sinco|usb[- ]?midi|usb audio|p.riph.rique/i;
+
 export class Updater {
   constructor(access, log) {
     this.access = access;
@@ -137,7 +140,7 @@ export class Updater {
   // copy of a port: every likely input is tried with every likely output, the same name first. this.seen says
   // what was there and what came of it
   async find(filter) {
-    const like = /fm-?1|m-?vave|felucca|x0x|pocket|^ota|composite|sinco|usb[- ]?midi|usb audio|p.riph.rique/i;
+    const like = PORTS;
     const bare = (o) => (o.name || "").replace(/^(midiin\d*|midiout\d*)\s*\(|\)$/gi, "").replace(/^\d+\s*-\s*/, "").trim().toLowerCase();
     this.seen = [];
     const ins = [...this.access.inputs.values()], outs = [...this.access.outputs.values()];

@@ -1,0 +1,190 @@
+[
+ [
+  "<ol><li>Ferme Cubase, M-Flasher et les autres onglets qui parlent au FM-1 (The Firmware Hub, une autre page d'installation).</li>\n<li>Branche le FM-1 en USB, directement sur le PC, et allume-le.</li>\n<li>Clique sur Installer et accepte l'accès MIDI.</li>\n<li>Ne débranche rien jusqu'à « C'est installé ».</li></ol>",
+  "<ol><li>Close every other page or program that talks to the FM-1 (The Firmware Hub, another installer, your DAW).</li>\n<li>Plug the FM-1 into the computer over USB and switch it on.</li>\n<li>Click Install and allow MIDI access.</li>\n<li>Don't unplug it until you see \"Installed\".</li></ol>"
+ ],
+ [
+  "L'ordinateur voit d'autres appareils MIDI, mais pas le FM-1. Allume-le, puis vérifie le câble et la prise USB.",
+  "The computer sees other MIDI devices, but not the FM-1. Switch it on, then check the cable and the USB port."
+ ],
+ [
+  "L'ordinateur ne voit pas le FM-1. Allume-le, ou essaie un autre câble ou une autre prise USB.",
+  "The computer does not see the FM-1. Switch it on, or try another cable or USB port."
+ ],
+ [
+  "Une autre page ou un autre logiciel garde le FM-1. Ferme les autres onglets (The Firmware Hub, une autre page d'installation), ton logiciel de musique et M-Flasher.",
+  "Another page or program is holding the FM-1. Close the other tabs (The Firmware Hub, another installer), your DAW and M-Flasher."
+ ],
+ [
+  "Le FM-1 est branché, mais il ne répond pas. Ferme les autres navigateurs, les autres pages d'installation et ton logiciel de musique. Puis éteins-le complètement et rallume-le : débrancher le câble ne suffit pas, il reste allumé sur sa batterie. Vérifie aussi le câble.",
+  "The FM-1 is plugged in but not answering. Close other browsers, other installer pages and your DAW. Then switch it fully off and on again: unplugging the cable is not enough, it stays on with its battery. Check the cable too."
+ ],
+ [
+  " Puis reclique. Si ça ne marche toujours pas, envoie-moi la liste en bas.",
+  " Then click again. If it still fails, open an issue on GitHub with the list below."
+ ],
+ [
+  "Le navigateur demande l'accès MIDI, en haut à gauche de la page : autorise-le. S'il n'affiche rien, ferme-le complètement, rouvre-le, puis rouvre cette page.",
+  "The browser is asking for MIDI access, at the top left of the page: allow it. If nothing shows, close the browser completely, open it again, then open this page again."
+ ],
+ [
+  "<html lang=\"fr\">",
+  "<html lang=\"en\">"
+ ],
+ [
+  "<title>Installer PocketBrut</title>",
+  "<title>Install PocketBrut</title>"
+ ],
+ [
+  "<h1>Installer PocketBrut",
+  "<h1>Install PocketBrut"
+ ],
+ [
+  "Le firmware est déjà dans cette page. Ouvre-la avec Chrome ou Edge.",
+  "The firmware is already inside this page. Open it with Chrome or Edge, on a computer."
+ ],
+ [
+  "disabled>Installer</button>",
+  "disabled>Install</button>"
+ ],
+ [
+  "aria-label=\"Avancement\"",
+  "aria-label=\"Progress\""
+ ],
+ [
+  "PocketBrut tourne sur un vrai FM-1. Si tu l'as déjà, appuie sur SAVE avant la mise à jour : ton morceau reste. Si tu viens de X0X ou d'un autre firmware, tes patterns ne seront pas repris.",
+  "This is a beta: install it at your own risk. If you already have PocketBrut, press SAVE before updating and your song stays. Coming from X0X or another firmware, your patterns are not carried over."
+ ],
+ [
+  "Revenir au firmware d'origine",
+  "Back to the original firmware"
+ ],
+ [
+  "Choisis ton fichier M-VAVE V15 (.fwsc), puis clique. Le FM-1 reprend son état d'usine.",
+  "Choose your official M-VAVE V15 file (.fwsc), then click. The FM-1 goes back to its factory state."
+ ],
+ [
+  "Remettre l'origine</button>",
+  "Restore the original</button>"
+ ],
+ [
+  "\"entrée\" : \"sortie\"",
+  "\"input\" : \"output\""
+ ],
+ [
+  "occupé par un autre logiciel",
+  "in use by another program"
+ ],
+ [
+  "\"pas de réponse\"",
+  "\"no answer\""
+ ],
+ [
+  "Je ne trouve pas le FM-1. Vérifie que le câble USB passe bien les données, ferme les autres logiciels MIDI, puis reclique.",
+  "FM-1 not found. Check that the USB cable carries data, close other MIDI programs, then click again."
+ ],
+ [
+  "L'appareil branché n'est pas un FM-1.",
+  "The connected device is not an FM-1."
+ ],
+ [
+  "Ça s'est arrêté. Débranche et rebranche l'USB, puis reclique : ça reprend.",
+  "It stopped. Unplug and replug the USB cable, then click again: it picks up where it was."
+ ],
+ [
+  "La connexion USB a coupé. Rebranche, puis reclique.",
+  "The USB connection dropped. Plug it back in, then click again."
+ ],
+ [
+  "Le FM-1 en mode mise à jour ne répond pas. Débranche et rebranche l'USB, puis reclique : il attend la suite.",
+  "The FM-1 is in update mode but does not answer. Unplug and replug the USB cable, then click again: it is waiting for the rest."
+ ],
+ [
+  "L'écriture est finie, mais le FM-1 n'est pas revenu. Éteins-le et rallume-le.",
+  "Writing is finished, but the FM-1 did not come back. Switch it off and on again."
+ ],
+ [
+  "L'écriture est finie, mais le FM-1 annonce une autre version : ",
+  "Writing is finished, but the FM-1 reports another version: "
+ ],
+ [
+  "Le FM-1 demande quelque chose d'inattendu. Rebranche, puis reclique.",
+  "The FM-1 asked for something unexpected. Replug it, then click again."
+ ],
+ [
+  "Ce navigateur ne sait pas parler au FM-1. Ouvre ce fichier avec Chrome ou Edge.",
+  "This browser cannot talk to the FM-1. Open this file with Chrome or Edge."
+ ],
+ [
+  "Le fichier est abîmé. Reprends-le.",
+  "This file is damaged. Download it again."
+ ],
+ [
+  "say(\"Prêt.\")",
+  "say(\"Ready.\")"
+ ],
+ [
+  "L'accès MIDI a été refusé. Autorise-le à gauche de la barre d'adresse, puis reclique.",
+  "MIDI access was refused. Allow it at the left of the address bar, then click again."
+ ],
+ [
+  "Je cherche le FM-1…",
+  "Looking for the FM-1…"
+ ],
+ [
+  "C'est fait. Le FM-1 a redémarré avec son firmware d'origine.",
+  "Done. The FM-1 has restarted with its original firmware."
+ ],
+ [
+  "C'est installé. Appuie sur PLAY, puis joue.",
+  "Installed. Press PLAY, then play."
+ ],
+ [
+  "\"FM-1 trouvé (\"+a+\"). C'est parti.\"",
+  "\"FM-1 found (\"+a+\"). Here we go.\""
+ ],
+ [
+  "Vérification…",
+  "Checking…"
+ ],
+ [
+  "Le FM-1 passe en mode mise à jour…",
+  "The FM-1 is entering update mode…"
+ ],
+ [
+  "Écriture… ",
+  "Writing… "
+ ],
+ [
+  "\" %. Ne débranche pas.\"",
+  "\"%. Don't unplug it.\""
+ ],
+ [
+  "Redémarrage…",
+  "Restarting…"
+ ],
+ [
+  "/^(entrée|sortie)/",
+  "/^(input|output)/"
+ ],
+ [
+  "'aucun port MIDI'",
+  "'no MIDI port'"
+ ],
+ [
+  "Rien n'a été écrit : ce FM-1 n'accepte pas cette version. Essaie avec l'autre fichier M-VAVE (V15 ou V16).",
+  "Nothing was written: this FM-1 does not accept that version. Try the other M-VAVE file (V15 or V16)."
+ ],
+ [
+  "\"Erreur : \"",
+  "\"Error: \""
+ ],
+ [
+  "Ce n'est pas un fichier M-VAVE FM-1 V15 ou V16.",
+  "This is not an M-VAVE FM-1 V15 or V16 file."
+ ],
+ [
+  "\"Fichier M-VAVE \"+STOCK[h]+\" reconnu. Clique sur Remettre l'origine.\"",
+  "\"M-VAVE \"+STOCK[h]+\" file recognised. Click Restore the original.\""
+ ]
+]

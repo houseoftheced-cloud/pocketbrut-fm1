@@ -556,6 +556,9 @@ int project_load(void)
     if (sound_ok && proj.set.snd_rev < 10)            /* the ACID pages: at rest */
         for (i = 0; i < 4; i++)
             proj.sound.v[T_303][6][i] = proj.sound.v[T_303][7][i] = engine_param(T_303, 6, i)->def;
+    if (sound_ok && proj.set.snd_rev < 13)            /* KEYS' arpeggiator: there, off */
+        for (i = KEYS_ARP0; i < KEYS_NPARAMS; i++)
+            proj.sound.v[T_303][1][i] = engine_param(T_303, 1, i)->def;
     if (sound_ok && proj.set.snd_rev < 12) {          /* the hats' TYPE: the two that sounded like another are gone */
         static const uint8_t HAT[9] = {0, 1, 1, 2, 3, 4, 3, 5, 6};
         for (i = 7; i < 9; i++)

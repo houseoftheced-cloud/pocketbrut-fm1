@@ -43,115 +43,136 @@ static volatile int32_t count_left;     /* COUNT-IN: samples to the start */
 static int32_t count_beat;
 /* the LEAD and its arpeggiator: a held note, by a finger or the pattern, runs through its chord in time */
 static keys_t lead POOL;
-static struct { uint8_t held, acc, first; int root, idx; float left; uint32_t rng; uint8_t k[6], nk; float off; } arp;   /* off: samples to the end of an acid line's note, 0 none */   /* held: bit 0 the pattern, 1 a finger */
-static float arp_period(void)
+/* 0.9.29: KEYS has one too, [1]: UP to RAND, no acid line; its notes are single ones, chord by chord */
+typedef struct { uint8_t held, acc, first; int root, idx; float left; uint32_t rng; uint8_t k[6], nk, x[2]; float off; } arp_t;
+static arp_t arps[2];
+#define ARP_OF(w) keys_t *const K = (w) ? &keys : &lead; arp_t *const A = &arps[w]
+/* off: samples to the end of an acid line's note, 0 none */   /* held: bit 0 the pattern, 1 a finger */
+static float arp_period(int w)
 {
+    const keys_t *const K = w ? &keys : &lead;
     static const float B[5] = {0.5f, 1.0f / 3.0f, 0.25f, 1.0f / 6.0f, 0.125f};
-    return B[lead.pot[LEAD_RATE] % 5] * 60.0f * (float)FS / seq_tempo(&seq);
+    return B[K->pot[LEAD_RATE] % 5] * 60.0f * (float)FS / seq_tempo(&seq);
 }
-static void arp_fire(void)
+static void arp_fire(int w)
 {
+    ARP_OF(w);
     int c[6], n, len, k;
-    arp.off = 0.0f;
-    lead.ac = lead.pot[LEAD_PATTERN] > 3;
-    if (lead.ac) {                 /* an acid line, on the last key: accents, slides, rests */
-        const int r = lead.pot[LEAD_PATTERN] - 4, s = arp.idx++, a = riff_is(r, s, RA), d = lead.acid[AC_SLIDE], pa = lead.acid[AC_ACCENT];
-        const int first = arp.first;
+    A->off = 0.0f;
+    K->ac = !w && K->pot[LEAD_PATTERN] > 3;
+    K->one = 1;                                       /* (KEYS: a note, not its chord) */
+    if (K->ac) {                 /* an acid line, on the last key: accents, slides, rests */
+        const int r = K->pot[LEAD_PATTERN] - 4, s = A->idx++, a = riff_is(r, s, RA), d = K->acid[AC_SLIDE], pa = K->acid[AC_ACCENT];
+        const int first = A->first;
         keys_layer_t *l;
-        arp.first = 0;
+        A->first = 0;
         if (!first && riff_is(r, s, R_)) {
-            keys_note_off(&lead, 0);
+            keys_note_off(K, 0);
             return;
         }
-        keys_note_on(&lead, arp.root + (riff_is(r, s, R_) ? 0 : riff_add(r, s)), a ? 1 : arp.acc == 1 ? 0 : arp.acc, !first && riff_slide(r, s, d), 0, 0);
-        l = &lead.l[lead.cur[0]];                     /* the ACID page's ACCENT (64: as keys_note_on's own) */
+        keys_note_on(K, A->root + (riff_is(r, s, R_) ? 0 : riff_add(r, s)), a ? 1 : A->acc == 1 ? 0 : A->acc, !first && riff_slide(r, s, d), 0, 0);
+        l = &K->l[K->cur[0]];                     /* the ACID page's ACCENT (64: as keys_note_on's own) */
         l->vel = a ? riff_level(1, pa) : l->vel * riff_level(0, pa);
         if (a)
             l->acc = (float)pa * (1.0f / 64.0f);
         l->acc += riff_open(r, (unsigned)s);
         if (!riff_slide(r, s + 1, d))
-            arp.off = arp_period() * 0.55f * riff_len(d);
+            A->off = arp_period(w) * 0.55f * riff_len(d);
         return;
     }
-    if (arp.nk > 1)                                   /* several keys held: those, low to high; one: its chord */
-        for (n = 0; n < arp.nk; n++)
-            c[n] = arp.k[n];
-    else
-        n = keys_chord(lead.pot[KEYS_CHORD], arp.root, c);
-    len = n * (lead.pot[LEAD_OCTS] + 1);
-    switch (lead.pot[LEAD_PATTERN]) {
-    case 1: k = len - 1 - arp.idx % len; break;
-    case 2: k = arp.idx % (len > 1 ? 2 * len - 2 : 1); k = k < len ? k : 2 * len - 2 - k; break;
-    case 3: arp.rng = arp.rng * 1664525u + 1013904223u; k = (int)((arp.rng >> 16) % (uint32_t)len); break;
-    default: k = arp.idx % len; break;
+    if (A->nk > 1)                                   /* several keys held: those, low to high; one: its chord */
+        for (n = 0; n < A->nk; n++)
+            c[n] = A->k[n];
+    else {
+        n = keys_chord(K->pot[KEYS_CHORD], A->root, c);
+        for (k = 0; k < 2; k++)                       /* KEYS' line: what was overdubbed on the step, over its chord */
+            if (A->x[k]) {
+                for (len = 0; len < n && c[len] != A->x[k]; len++)
+                    ;
+                if (len == n)
+                    c[n++] = A->x[k];
+            }
     }
-    keys_note_on(&lead, c[k % n] + 12 * (k / n), arp.acc != 1 || !arp.idx ? arp.acc : 0, 0, 0, 0);
-    arp.idx++;
+    len = n * (K->pot[LEAD_OCTS] + 1);
+    switch (K->pot[LEAD_PATTERN]) {
+    case 1: k = len - 1 - A->idx % len; break;
+    case 2: k = A->idx % (len > 1 ? 2 * len - 2 : 1); k = k < len ? k : 2 * len - 2 - k; break;
+    case 3: A->rng = A->rng * 1664525u + 1013904223u; k = (int)((A->rng >> 16) % (uint32_t)len); break;
+    default: k = A->idx % len; break;
+    }
+    keys_note_on(K, c[k % n] + 12 * (k / n), A->acc != 1 || !A->idx ? A->acc : 0, 0, 0, 0);
+    A->idx++;
 }
 /* the keys held on the LEAD, sorted, for its ARP (note 0: none any more) */
-static void lead_held(int note, int down)
+static void lead_held(int w, int note, int down)
 {
+    arp_t *const A = &arps[w];
     int i, n = 0;
     if (!note) {
-        arp.nk = 0;
+        A->nk = 0;
         return;
     }
-    for (i = 0; i < arp.nk; i++)
-        if (arp.k[i] != note)
-            arp.k[n++] = arp.k[i];
-    if (down && n < (int)sizeof arp.k) {
-        for (i = n++; i > 0 && arp.k[i - 1] > note; i--)
-            arp.k[i] = arp.k[i - 1];
-        arp.k[i] = (uint8_t)note;
+    for (i = 0; i < A->nk; i++)
+        if (A->k[i] != note)
+            A->k[n++] = A->k[i];
+    if (down && n < (int)sizeof A->k) {
+        for (i = n++; i > 0 && A->k[i - 1] > note; i--)
+            A->k[i] = A->k[i - 1];
+        A->k[i] = (uint8_t)note;
     }
-    arp.nk = (uint8_t)n;
+    A->nk = (uint8_t)n;
 }
-static void lead_on(int note, int acc, int sl, int live)
+static void lead_on(int w, int note, int acc, int sl, int live, const int *x)
 {
+    ARP_OF(w);
     int n;
-    if (!lead.pot[LEAD_ARP]) {
-        lead.ac = 0;
-        keys_note_on(&lead, note, acc, sl, live, 0);
+    if (!K->pot[LEAD_ARP]) {
+        K->ac = K->one = 0;
+        keys_note_on(K, note, acc, sl, live, x);
         return;
     }
-    n = live && (arp.held & 2) && arp.nk;             /* another key joins, or one of them is let go: it runs on, in time */
-    arp.held |= (uint8_t)(1 << live);
-    arp.root = note;
-    arp.acc = (uint8_t)acc;
+    n = live && (A->held & 2) && A->nk;             /* another key joins, or one of them is let go: it runs on, in time */
+    A->held |= (uint8_t)(1 << live);
+    A->root = note;
+    A->acc = (uint8_t)acc;
+    A->x[0] = (uint8_t)(x ? x[0] : 0);
+    A->x[1] = (uint8_t)(x ? x[1] : 0);
     if (n)
         return;
-    arp.idx = 0;
-    arp.first = 1;
-    if (seq.playing && lead.pot[LEAD_PATTERN] > 3) {  /* an acid line comes in where the bar is: its accents stay on the beat */
-        const float per = arp_period(), at = ((float)(lfo_beats.i & 63u) + lfo_beats.f) * 60.0f * (float)FS / seq_tempo(&seq);
-        arp.idx = (int)(at / per + (live ? 0.4f : 0.5f));   /* (a finger past 0.6: the grid's next note is left out, below) */
+    A->idx = 0;
+    A->first = 1;
+    if (seq.playing && !w && K->pot[LEAD_PATTERN] > 3) {  /* an acid line comes in where the bar is: its accents stay on the beat */
+        const float per = arp_period(w), at = ((float)(lfo_beats.i & 63u) + lfo_beats.f) * 60.0f * (float)FS / seq_tempo(&seq);
+        A->idx = (int)(at / per + (live ? 0.4f : 0.5f));   /* (a finger past 0.6: the grid's next note is left out, below) */
     }
-    arp_fire();
-    arp.left = arp_period();
+    arp_fire(w);
+    A->left = arp_period(w);
     if (live && seq.playing) {                        /* a finger: heard at once, then on the beat's own grid */
-        float per = arp_period(), at = lfo_beats.f * 60.0f * (float)FS / seq_tempo(&seq);
-        arp.left = per - (at - per * fm_floorf(at / per));
-        if (arp.left < per * 0.4f)
-            arp.left += per;
+        float per = arp_period(w), at = lfo_beats.f * 60.0f * (float)FS / seq_tempo(&seq);
+        A->left = per - (at - per * fm_floorf(at / per));
+        if (A->left < per * 0.4f)
+            A->left += per;
     }
 }
-static void lead_off(int live)
+static void lead_off(int w, int live)
 {
-    arp.held &= (uint8_t)~(1 << live);
-    if (!lead.pot[LEAD_ARP])
-        keys_note_off(&lead, live);
-    else if (!arp.held)
-        keys_note_off(&lead, 0);
+    ARP_OF(w);
+    A->held &= (uint8_t)~(1 << live);
+    if (!K->pot[LEAD_ARP])
+        keys_note_off(K, live);
+    else if (!A->held)
+        keys_note_off(K, 0);
 }
-static void lead_arp_set(int on)                       /* switched while a note rings: it stops cleanly */
+static void lead_arp_set(int w, int on)                /* switched while a note rings: it stops cleanly */
 {
-    if (on == lead.pot[LEAD_ARP])
+    ARP_OF(w);
+    if (on == K->pot[LEAD_ARP])
         return;
-    keys_note_off(&lead, 0);
-    keys_note_off(&lead, 1);
-    arp.held = 0;
+    keys_note_off(K, 0);
+    keys_note_off(K, 1);
+    A->held = 0;
 }
-static int arp_runs(void) { return arp.held && lead.pot[LEAD_ARP]; }
+static int arp_runs(int w) { return arps[w].held && (w ? &keys : &lead)->pot[LEAD_ARP]; }
 
 /* BASS and its ARP: pulsed on its own line's 16ths; under a finger with the transport stopped, on its own clock */
 static struct { float left; int step, skip; } pulse_clk;   /* stopped: samples to the next 16th, and which it is */
@@ -183,14 +204,12 @@ static void bass_on(int p, int note, int acc, int sl, int live, const int *x)
     /* played over a note still held: it glides if GLIDE is up, else it is struck like any other */
     if (live && !(p == 2 ? lead.fx[KFX_GLIDE] : p ? 0 : bass.pot[BASS_GLIDE]))
         sl = 0;
-    if (p == 2) lead_on(note, acc, sl, live);
-    else if (p) keys_note_on(&keys, note, acc, sl, live, x);
+    if (p) lead_on(p == 1, note, acc, sl, live, p == 1 ? x : 0);
     else line_on(note, acc, sl, live);
 }
 static void bass_off(int p, int live)
 {
-    if (p == 2) lead_off(live);
-    else if (p) keys_note_off(&keys, live);
+    if (p) lead_off(p == 1, live);
     else bass_note_off(&bass, live);
 }
 static breaks_t brk POOL;
@@ -349,7 +368,7 @@ const x0x_param_t *engine_param(int t, int v, int i)
     switch (t) {
     case T_909: return v == DR_BD ? drum808_param(D8_BD, i) : drum909_param(v, i);
     case T_808: return drum808_param(v, i);
-    case T_303: return v >= 6 ? acid_param(i) : v == 4 ? lead_param(i) : v == 3 || v == 5 ? keys_fx_param(i) : v == 2 ? glitch_param(i) : v ? keys_param(i) : bass_param(i);
+    case T_303: return v >= 6 ? acid_param(i) : v == 4 ? lead_param(i) : v == 3 || v == 5 ? keys_fx_param(i) : v == 2 ? glitch_param(i) : v ? chord_param(i) : bass_param(i);
     case T_BRK: return breaks_param(BRK_NSET + i);
     case T_FX: return fxbus_param(fx_param_at(v, i));
     case T_MIX: return (i >= 0 && i < MX_NPARAMS) ? &MIX_P[i] : 0;
@@ -508,7 +527,7 @@ static void apply_param(int t, int v, int i, int val)    /* ISR */
             if (i >= 0 && i < AC_NPARAMS)
                 (v == 6 ? bass.acid : lead.acid)[i] = (uint8_t)(val < 0 ? 0 : val > 127 ? 127 : val);
         } else if (v == 4) {
-            if (i == LEAD_ARP) lead_arp_set(val);
+            if (i == LEAD_ARP) lead_arp_set(0, val);
             keys_set(&lead, i, val);
         } else if (v == 5) keys_fx_set(&lead, i, val);
         else if (v == 3) keys_fx_set(&keys, i, val); else if (v == 2) {
@@ -516,7 +535,10 @@ static void apply_param(int t, int v, int i, int val)    /* ISR */
             if (i >= GL_APOS)
                 bass.pos[i - GL_APOS] = (float)val * (1.0f / 127.0f);
         }
-        else if (v == 1) keys_set(&keys, i, val); else if (v == 0) bass_set(&bass, i, val);
+        else if (v == 1) {
+            if (i == LEAD_ARP) lead_arp_set(1, val);
+            keys_set(&keys, i, val);
+        } else if (v == 0) bass_set(&bass, i, val);
         break;
     case T_BRK: breaks_set(&brk, BRK_NSET + i, val); break;
     case T_FX: hush_end(); fxbus_set(&fx, fx_param_at(v, i), val); break;
@@ -689,7 +711,7 @@ void engine_count_in(int on)
 }
 int engine_count(void) { return count_left > 0 ? 1 + (int)(count_left / (int32_t)(seq_step_q8(&seq, RATE_16) >> 6)) : 0; }
 int engine_count_near(void) { return count_left > 0 && count_left < (int32_t)(seq_step_q8(&seq, RATE_16) >> 8); }
-void engine_lead_held(int note, int down) { cq_put(C_HOLD, (uint32_t)note, (uint32_t)(down != 0), 0); }
+void engine_lead_held(int keys_too, int note, int down) { cq_put(C_HOLD, (uint32_t)note, (uint32_t)(down != 0), (uint32_t)(keys_too != 0)); }
 void engine_bass_off(int part) { cq_put(C_BOFF, (uint32_t)part, 0, 0); }
 void engine_brk_live(int key, int down) { cq_put(C_BRK, (uint32_t)key, (uint32_t)(down != 0), 0); }
 
@@ -1431,7 +1453,7 @@ static void drain(void)
             live_held[a] = live_own[a] = 0;
             bass_off(a, 1);
         } else if (type == C_HOLD)
-            lead_held((int)a, (int)b);
+            lead_held((int)(v & 1u), (int)a, (int)b);
         else if (type == C_BRK && !brk_hold)
             breaks_live(&brk, (int)a, (int)b);
     }
@@ -1710,10 +1732,13 @@ void engine_render(int32_t *out_lr, uint32_t n)
     }
     while (done < n) {
         uint32_t k = seq_until_event(&seq, n - done);
-        if (arp_runs() && (float)k > arp.left)        /* stop where the arpeggiator's next note is */
-            k = arp.left < 1.0f ? 1u : (uint32_t)arp.left;
-        if (arp_runs() && arp.off > 0.0f && (float)k > arp.off)
-            k = arp.off < 1.0f ? 1u : (uint32_t)arp.off;
+        int w;
+        for (w = 0; w < 2; w++) {                     /* stop where an arpeggiator's next note is */
+            if (arp_runs(w) && (float)k > arps[w].left)
+                k = arps[w].left < 1.0f ? 1u : (uint32_t)arps[w].left;
+            if (arp_runs(w) && arps[w].off > 0.0f && (float)k > arps[w].off)
+                k = arps[w].off < 1.0f ? 1u : (uint32_t)arps[w].off;
+        }
         if (pulse_runs() && (float)k > pulse_clk.left)
             k = pulse_clk.left < 1.0f ? 1u : (uint32_t)pulse_clk.left;
         if (bld.half > 0.0f && (float)k > bld.half)
@@ -1727,13 +1752,15 @@ void engine_render(int32_t *out_lr, uint32_t n)
             bld.half = 0.0f;
             build_snare(0.7f);
         }
-        if (arp_runs() && arp.off > 0.0f && (arp.off -= (float)k) < 1.0f) {
-            arp.off = 0.0f;
-            keys_note_off(&lead, 0);
-        }
-        if (arp_runs() && (arp.left -= (float)k) < 1.0f) {
-            arp.left += arp_period();
-            arp_fire();
+        for (w = 0; w < 2; w++) {
+            if (arp_runs(w) && arps[w].off > 0.0f && (arps[w].off -= (float)k) < 1.0f) {
+                arps[w].off = 0.0f;
+                keys_note_off(w ? &keys : &lead, 0);
+            }
+            if (arp_runs(w) && (arps[w].left -= (float)k) < 1.0f) {
+                arps[w].left += arp_period(w);
+                arp_fire(w);
+            }
         }
         if (pulse_runs() && (pulse_clk.left -= (float)k) < 1.0f) {
             pulse_clk.left += len16();
@@ -1950,7 +1977,7 @@ void engine_init(pattern_t *patterns, song_t *song, lane_t *lanes, const sound_t
     keys_init(&lead);
     lead.mono = 1;
     lead.pot[LEAD_ARP] = 1;
-    arp.rng = 12345u;
+    arps[0].rng = arps[1].rng = 12345u;
     glitch_init(&glitch);
     ott_init(&ott);
     breaks_init(&brk);

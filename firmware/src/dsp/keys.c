@@ -25,6 +25,10 @@ static const char *const N_OO[] = {"OFF", "ON"}, *const N_PAT[] = {"UP", "DOWN",
 static const char *const N_ARATE[] = {"1/8", "1/8T", "1/16", "1/16T", "1/32"};
 static const x0x_param_t LP[4] = {{"ARP", 1, 1, N_OO}, {"PATTERN", 3 + NRIFF, 0, N_PAT}, {"RATE", 4, 2, N_ARATE}, {"OCTS", 2, 1, N_OCTS}};
 const x0x_param_t *lead_param(int i) { return i >= LEAD_ARP && i <= LEAD_OCTS ? &LP[i - LEAD_ARP] : keys_param(i); }
+/* KEYS' arpeggiator: the LEAD's, off at first, without the acid lines */
+static const x0x_param_t KP[4] = {{"ARP", 1, 0, N_OO}, {"PATTERN", 3, 0, N_PAT}, {"RATE", 4, 2, N_ARATE}, {"OCTS", 2, 1, N_OCTS}};
+static const x0x_param_t KVOL = {"VOLUME", 127, 95, 0};      /* (JUNO PAD's: a new project shows its name) */
+const x0x_param_t *chord_param(int i) { return i == KEYS_VOLUME ? &KVOL : i >= LEAD_ARP && i <= LEAD_OCTS ? &KP[i - LEAD_ARP] : keys_param(i); }
 int keys_nparams(void) { return KEYS_NPARAMS; }
 const x0x_param_t *keys_param(int i) { return i >= 0 && i < KEYS_NPARAMS ? &P[i] : 0; }
 
@@ -103,7 +107,7 @@ int keys_chord(int ch, int note, int *out)
 
 void keys_note_on(keys_t *k, int note, int accent, int slide, int live, const int *x)
 {
-    const int ch = k->mono ? 1 : k->pot[KEYS_CHORD];
+    const int ch = k->mono || k->one ? 1 : k->pot[KEYS_CHORD];
     const int8_t *c = CHORDS[ch ? ch : AUTO_CH[note % 12]];
     keys_layer_t *l = &k->l[live * 2 + k->cur[live]];
     int nt[KEYS_NOTES], n = 0, j, m, i, vp;
@@ -139,7 +143,7 @@ void keys_note_on(keys_t *k, int note, int accent, int slide, int live, const in
     /* PocketBrut: accent is the note's velocity: 0 the usual one (70 %), 1 an accent (100 %), or 10..100 % */
     vp = !accent ? 70 : accent == 1 ? 100 : accent;
     vg = vp >= 70 ? 1.0f + (float)(vp - 70) * (0.33f / 30.0f) : 0.2f + 0.8f * (float)vp * (1.0f / 70.0f);
-    l->vel = vg;
+    l->vel = k->one && !k->mono ? 0.75f * vg : vg;    /* (one note is louder than the chord it is of) */
     l->acc = (float)(vp - 70) * (vp >= 70 ? 1.0f / 30.0f : 1.0f / 75.0f);
     if (!slide) {
         l->stage = 0;
@@ -514,7 +518,8 @@ static void layer(keys_t *k, keys_layer_t *l, float *out, int n, float pwm, floa
 
 void keys_render(keys_t *k, float *out, int n)
 {
-    const float ra = rate(k->pot[KEYS_ATTACK]), rd = rate(k->pot[KEYS_DECAY]), rr = rate(k->pot[KEYS_RELEASE]);
+    /* (a pad that swells would never be heard a 16th at a time) */
+    const float ra = rate(k->one && !k->mono && k->pot[KEYS_ATTACK] > 14 ? 14 : k->pot[KEYS_ATTACK]), rd = rate(k->pot[KEYS_DECAY]), rr = rate(k->pot[KEYS_RELEASE]);
     const float gr = (float)k->pot[KEYS_GRAIN] / 127.0f, cr = (float)k->pot[KEYS_CRUSH] / 127.0f;
     const float dt = fm_exp2f(gr * 5.6f), vt = (float)k->pot[KEYS_VOLUME] * (float)k->pot[KEYS_VOLUME] * (1.0f / 16129.0f);
     const float cinc = fm_exp2f(-4.3f * cr), lev = fm_exp2f(8.0f - 4.5f * cr), ilev = 1.0f / lev;

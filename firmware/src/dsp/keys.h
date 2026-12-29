@@ -38,7 +38,7 @@ typedef struct {
 enum { LEAD_ARP = KEYS_ARP0, LEAD_PATTERN, LEAD_RATE, LEAD_OCTS };
 
 typedef struct {
-    int mono;                             /* 1: the LEAD: no chord */
+    int mono, one;                        /* mono: the LEAD: no chord. one: KEYS under its arpeggiator: a note at a time */
     uint8_t pot[KEYS_NPARAMS], fx[KEYS_NFX];
     float pos[2];                         /* WAVE: where its two waves are, 0 .. 1, on their way to the pots */
     float ph_z[4], ph_fb, ph_lfo, ph_a;
@@ -54,7 +54,7 @@ typedef struct {
 } keys_t;
 
 void keys_init(keys_t *k);
-const x0x_param_t *lead_param(int i);
+const x0x_param_t *lead_param(int i), *chord_param(int i);   /* the LEAD's, KEYS' */
 int keys_chord(int ch, int note, int *out);           /* the CHORD's notes from `note`, no doubled root: how many */
 int keys_nparams(void);
 const x0x_param_t *keys_param(int i);

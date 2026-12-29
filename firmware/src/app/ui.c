@@ -421,7 +421,7 @@ static void pref_set(pref_t r, int v)
     case R_ENG:
         proj.sound.v[r.a][r.b][r.c] = (uint8_t)v;
         engine_set(r.a, r.b, r.c, v);
-        if (r.a == T_303 && ((r.b == 4 && r.c >= LEAD_PATTERN && r.c <= LEAD_OCTS) || (r.b == 0 && (r.c == BASS_PATTERN || r.c == BASS_LENGTH)))) {
+        if (r.a == T_303 && (((r.b == 4 || r.b == 1) && r.c >= LEAD_PATTERN && r.c <= LEAD_OCTS) || (r.b == 0 && (r.c == BASS_PATTERN || r.c == BASS_LENGTH)))) {
             const int k = r.b ? (int)LEAD_ARP : (int)BASS_ARP;      /* a knob of the ARP's: off, it would do nothing. It comes on */
             if (!proj.sound.v[T_303][r.b][k]) {
                 proj.sound.v[T_303][r.b][k] = 1;
@@ -986,6 +986,8 @@ static void build_pages(void)
         } else if (is_303() && b) {                    /* KEYS */
             pg_grp = GR_SOUND;
             add_first_page(1);
+            add_page("ARP", E303(LEAD_PATTERN), E303(LEAD_RATE), E303(LEAD_OCTS), E303(KEYS_CHORD));
+            more(E303(LEAD_ARP));
             add_page("BODY", E303(KEYS_WIDTH), E303(KEYS_VOLUME), NONE, NONE);
             add_more_page(1);
             pg_sec = SEC_ENV;
@@ -1598,8 +1600,8 @@ static int help_lines(int b, const char *l[HELP_LINES])
         break;
     }
     case B_ARP:
-        L(ui.part == PART_LEAD ? "THE ARPEGGIATOR: ON, OFF" : ui.part == PART_303A ? "THE NOTE HELD IS PULSED: ON, OFF" :
-          "BASS: ITS PULSE. LEAD: ITS ARPEGGIO");
+        L(ui.part == PART_LEAD || ui.part == PART_303B ? "THE ARPEGGIATOR: ON, OFF" : ui.part == PART_303A ? "THE NOTE HELD IS PULSED: ON, OFF" :
+          "BASS: ITS PULSE. KEYS, LEAD: ARPEGGIO");
         break;
     case B_SEQ:
         L(is_303() ? "ITS NOTES: A CURSOR, FOUR KNOBS" : "THE PART'S STEPS: LENGTH, RATE"); L("AGAIN: THE NEXT PAGE"); L(is_303() ? "SEQ + WHITE KEY: ITS STEP" : "HOLD A STEP + SELECT: ITS CHANCE");
@@ -2816,20 +2818,20 @@ static void held_drop(int key)
         } else
             note = stack_note[i];                     /* (by its note then: OCT may have moved since) */
     n_held = (uint8_t)n;
-    if (n != was && ui.part == PART_LEAD)
-        engine_lead_held(note, 0);
+    if (n != was && (ui.part == PART_LEAD || ui.part == PART_303B))
+        engine_lead_held(ui.part == PART_303B, note, 0);
 }
 static void bass_kbd(int key, int down)
 {
     int b = bidx(), n = kbd_note(key), legato = kbd_held_note[b] != 0 && (b == 2 ? proj.sound.v[T_303][5][KFX_GLIDE] : b ? 0 : proj.sound.v[T_303][0][BASS_GLIDE]) != 0, acc = (ui.btn & (1u << B_ENV)) != 0;
     if (down) {
         held_drop(key);
-        if (b != 1 && n_held < sizeof kbd_stack) {
+        if ((b != 1 || (!ui.rec && proj.sound.v[T_303][1][LEAD_ARP])) && n_held < sizeof kbd_stack) {   /* (KEYS: for its ARP) */
             stack_note[n_held] = (uint8_t)n;
             kbd_stack[n_held++] = (uint8_t)key;
         }
-        if (b == 2 && !ui.rec)                        /* (REC: the line holds one note a step: that is what is heard) */
-            engine_lead_held(n, 1);
+        if (!ui.rec && (b == 2 || (b == 1 && proj.sound.v[T_303][1][LEAD_ARP])))                        /* (REC: the line holds one note a step: that is what is heard) */
+            engine_lead_held(b == 1, n, 1);
         engine_bass_on(b, n, acc, legato);
         remind_key(n);
         if (!ui.rec) {                                 /* PocketBrut: the name of the note, for keys that bear none */
@@ -2878,7 +2880,7 @@ static void bass_kbd(int key, int down)
                 kbd_rec[b].wait = (uint8_t)ahead;
             }
         }
-    } else if (kbd_held_note[b] && kbd_held_key[b] == key && n_held && b != 1 && !(ui.rec && !seq.playing)) {
+    } else if (kbd_held_note[b] && kbd_held_key[b] == key && n_held && !(ui.rec && !seq.playing)) {
         bass_kbd(kbd_stack[n_held - 1], 1);           /* the key still held under it is back */
     } else if (kbd_held_note[b] && kbd_held_key[b] == key) {   /* (by its key: OCT may have moved since) */
         engine_bass_off(b);
@@ -3234,7 +3236,8 @@ static void leave_part(void)
     int b;
     if (n_held) {
         n_held = 0;
-        engine_lead_held(0, 0);
+        engine_lead_held(0, 0, 0);
+        engine_lead_held(1, 0, 0);
     }
     for (b = 0; b < NBASS; b++)
         if (kbd_held_note[b]) {
@@ -3581,8 +3584,11 @@ static void button_tap(int b)
     case B_HOME:                                      /* the pattern; again: the song (a list: back) */
         if (ui.overlay != O_NONE || ui.view == V_GLO)
             close_overlay();
-        else
+        else {
+            if (ui.view == V_HOME)
+                *page_of(V_MIX) = 0;                  /* 0.9.28: always the four instruments' LEVELS, not the page left last */
             set_view(ui.view == V_HOME ? V_MIX : V_HOME);     /* the overview, the mixer (PocketBrut: the song is in GLO) */
+        }
         break;
     case B_SEL:
         if (ui.overlay == O_LIST)
@@ -3612,8 +3618,8 @@ static void button_tap(int b)
         break;
     }
     case B_ARP:
-        if (ui.part == PART_LEAD || ui.part == PART_303A) {   /* the LEAD's arpeggiator, the BASS' pulse: on or off */
-            int v = ui.part == PART_LEAD ? 4 : 0, a = v ? (int)LEAD_ARP : (int)BASS_ARP, on = !proj.sound.v[T_303][v][a], q;
+        if (is_303()) {                                /* the LEAD's and KEYS' arpeggiator, the BASS' pulse: on or off */
+            int v = ui.part == PART_LEAD ? 4 : ui.part == PART_303B ? 1 : 0, a = v ? (int)LEAD_ARP : (int)BASS_ARP, on = !proj.sound.v[T_303][v][a], q;
             pre_set(T_303, v, a, on);
             ui.sec = SEC_SOUND;
             set_view(V_PART);
@@ -3626,16 +3632,6 @@ static void button_tap(int b)
         }
         if (is_drum()) {                               /* PocketBrut */
             say("NO ARP ON THE DRUMS", 0);
-            break;
-        }
-        if (ui.part == PART_303B) {                    /* KEYS: its notes: SEQ's cursor */
-            if (ui.view == V_SEQ && ui.overlay == O_NONE)
-                *page_of(V_SEQ) = 0;
-            else {
-                set_view(V_SEQ);
-                *page_of(V_SEQ) = 0;
-                build_pages();
-            }
             break;
         }
         break;
@@ -3997,6 +3993,10 @@ static void input(void)
             ui.part = ui.mixsel = (uint8_t)p;
             ui.outline_ok = 0;
             build_pages();
+            if (drum_mix_page() >= 0 && !is_drum()) { /* off the 909's own mix, to an instrument: the LEVELS */
+                *page_of(V_MIX) = 0;
+                build_pages();
+            }
             if (0) {                                  /* MIX follows: a drum machine's tracks, else that part on PARTS */
                 int k;
                 ui.mixsel = ui.part;
@@ -6063,7 +6063,7 @@ static void leds(void)
         b |= 1u << B_SEQ;
     if (ui.view == V_PART)                           /* the button whose pages these are */
         b |= 1u << (cur_sec() == SEC_ENV ? B_ENV : cur_sec() == SEC_LFO ? B_LFO : cur_sec() == SEC_FX ? B_FX : B_EDIT);
-    if ((ui.part == PART_LEAD && proj.sound.v[T_303][4][LEAD_ARP]) || (ui.part == PART_303A && proj.sound.v[T_303][0][BASS_ARP]))
+    if ((ui.part == PART_LEAD && proj.sound.v[T_303][4][LEAD_ARP]) || (ui.part == PART_303B && proj.sound.v[T_303][1][LEAD_ARP]) || (ui.part == PART_303A && proj.sound.v[T_303][0][BASS_ARP]))
         b |= 1u << B_ARP;                             /* (on the LEAD: lit = the arpeggiator is on) */
     if (ui.view == V_FX)
         b |= 1u << B_FX;
