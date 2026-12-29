@@ -36,7 +36,7 @@ expect peak_db_max -70
 turn ALGO 1
 turn ALGO 1
 expect part 4
-turn PRESET -9
+turn PRESET -11
 turn PRESET -1
 turn PRESET -1
 expect sound2.4.13 4

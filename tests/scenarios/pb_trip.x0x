@@ -4,7 +4,7 @@ expect tripoff 0
 turn ALGO 1
 turn ALGO 1
 turn ALGO 1
-turn PRESET -9
+turn PRESET -11
 tap FX
 tap PLAY
 wait 6000

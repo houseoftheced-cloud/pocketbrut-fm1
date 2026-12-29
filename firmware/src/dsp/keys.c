@@ -6,7 +6,7 @@
 #include "wave_tab.h"
 
 #define SR 44100.0f
-static const char *const N_SOUND[] = {"JUNO", "SUPER", "PULSE", "FM", "WARM", "WAVE", "HOOVER", "RAVE", "ORCH"};
+static const char *const N_SOUND[] = {"JUNO", "SUPER", "PULSE", "FM", "WARM", "WAVE", "HOOVER", "RAVE", "ORCH", "VOICES"};
 static const char *const N_CHORD[] = {"AUTO", "OFF", "OCT", "5TH", "MIN", "MAJ", "MIN7", "MAJ7", "SUS4", "OPEN7"};
 /* AUTO: the chord that belongs on that white key (C major / A minor), so any white key fits the others */
 static const uint8_t AUTO_CH[12] = {5, 5, 4, 5, 4, 5, 5, 5, 5, 4, 5, 4};   /* C .. B: 4 MIN, 5 MAJ */
@@ -21,7 +21,7 @@ static const x0x_param_t P[KEYS_NPARAMS] = {
     {"-", 127, 0, 0}, {"-", 127, 0, 0}, {"-", 127, 0, 0}, {"-", 127, 0, 0}};   /* (12..15: the LEAD's ARP) */
 
 static const char *const N_OCTS[] = {"1", "2", "3"};
-static const char *const N_OO[] = {"OFF", "ON"}, *const N_PAT[] = {"UP", "DOWN", "UPDN", "RAND", "ACID1", "ACID2", "ACID3", "ACID4", "ACID5"};
+static const char *const N_OO[] = {"OFF", "ON"}, *const N_PAT[] = {"UP", "DOWN", "UPDN", "RAND", "ACID1", "ACID2", "ACID3", "ACID4", "ACID5", "BEAT1", "BEAT2", "BEAT3", "BEAT4", "BEAT5"};
 static const char *const N_ARATE[] = {"1/8", "1/8T", "1/16", "1/16T", "1/32"};
 static const x0x_param_t LP[4] = {{"ARP", 1, 1, N_OO}, {"PATTERN", 3 + NRIFF, 0, N_PAT}, {"RATE", 4, 2, N_ARATE}, {"OCTS", 2, 1, N_OCTS}};
 const x0x_param_t *lead_param(int i) { return i >= LEAD_ARP && i <= LEAD_OCTS ? &LP[i - LEAD_ARP] : keys_param(i); }
@@ -85,6 +85,9 @@ void keys_init(keys_t *k)
     for (i = 0; i < KEYS_NFX; i++)
         k->fx[i] = FXP[i].def;
     k->acid[AC_SQUELCH] = k->acid[AC_ACCENT] = k->acid[AC_SLIDE] = 64;
+    k->rng = 0x2788u;
+    for (i = 0; i < 32; i++)
+        k->nz[i] = (int8_t)((k->rng = k->rng * 1664525u + 1013904223u) >> 24);
     k->idle = 1;
 }
 
@@ -419,6 +422,50 @@ static void layer(keys_t *k, keys_layer_t *l, float *out, int n, float pwm, floa
                     y0 = y;
                 }
             }
+            break; }
+        case KS_VOICE: {                              /* a breath through resonators tuned to the note: A POS takes it from wind to voices that
+                                                       * come out of it, and in its last third they tear: a grain on the same note; B POS opens their mouths, from ooh to aah */
+            static const float R[5] = {2.0f, 4.0f, 2.9966f, 6.0f, 8.0f}, OO[5] = {1.0f, 0.60f, 0.45f, 0.28f, 0.10f}, AA[5] = {0.70f, 0.90f, 0.35f, 0.50f, 0.36f};
+            const int np = l->n < 2 ? 5 : 2;
+            const float vo = k->pos[0] < 0.62f ? k->pos[0] * (1.0f / 0.62f) : 1.0f, te = k->pos[0] > 0.66f ? (k->pos[0] - 0.66f) * (1.0f / 0.34f) : 0.0f;
+            const float q = 3.0f * fm_exp2f(4.9f * vo), ri = 1.0f / q, qg = 1.45f * fm_exp2f(2.45f * vo) * ri, lv = (l->n < 2 ? 1.0f : 1.25f) * 0.29f / fm_sqrtf(d);      /* (a low note as loud as a high one) */
+            int o;
+            uint32_t rn = k->rng;
+            for (o = 0; o < np; o++) {
+                float *z = l->vz[j * 2 + o], z1 = z[0], z2 = z[1], f = d * R[o] * (1.0f + (o & 1 ? 0.0025f : -0.0015f) * wid);
+                const float a0 = lv * qg * (OO[o] + (AA[o] - OO[o]) * k->pos[1]) * (1.0f / 2147483648.0f), gg = fm_tanf(FM_PI * (f > 0.3f ? 0.3f : f));
+                const float c1 = 1.0f / (1.0f + gg * (gg + ri)), c2 = gg * c1;
+                for (i = 0; i < n; i++) {
+                    float v1, v3;
+                    rn = rn * 1664525u + 1013904223u;
+                    v3 = (float)(int32_t)rn - z2;
+                    v1 = c1 * z1 + c2 * v3;
+                    v3 = z2 + gg * v1;
+                    z1 = 2.0f * v1 - z1;
+                    z2 = 2.0f * v3 - z2;
+                    mixb[i] += v1 * a0;
+                }
+                z[0] = z1; z[1] = z2;
+            }
+            if (te > 0.0f) {                          /* the grain: 32 random steps a turn, an octave up as the voices; some of them change as they go by */
+                const uint32_t w2 = turns32(d), re = (uint32_t)(te * te * 0.22f * 4294967040.0f);
+                const float gb = te * (l->n < 2 ? 0.0085f : 0.0048f), gv = 1.0f - 0.18f * te;
+                int was = (int)(p0 >> 27);
+                for (i = 0; i < n; i++) {
+                    float b;
+                    p0 += w2;
+                    if ((int)(p0 >> 27) != was) {
+                        was = (int)(p0 >> 27);
+                        rn = rn * 1664525u + 1013904223u;
+                        if (rn <= re)
+                            k->nz[was] = (int8_t)((rn * 2654435761u) >> 24);
+                    }
+                    b = (float)k->nz[was];
+                    /* torn: the voices gate it, so it breathes as they do */
+                    mixb[i] = mixb[i] * gv + b * gb * (0.35f + 0.65f * (fm_fabsf(mixb[i]) > 1.0f ? 1.0f : fm_fabsf(mixb[i])));
+                }
+            }
+            k->rng = rn;
             break; }
         case KS_WARM: {                               /* a sine bent by itself, and a saw under it for the small speaker; WIDTH opens it */
             const float md = (0.16f + 0.24f * wid) * 1073741824.0f, c = (0.45f + 0.35f * wid) * 0.25f / d;

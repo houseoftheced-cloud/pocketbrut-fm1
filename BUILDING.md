@@ -37,13 +37,13 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 ## Build
 
 ```
-./build.sh
+bash build.sh
 ```
 
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations
 (`~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`).
 
-`./build.sh --release 0.9.22` makes a release build; the package is `build/PocketBrut-0.9.22.fwsc`.
+`bash build.sh --release 0.9.27` makes a release build; the package is `build/PocketBrut-0.9.27.fwsc`.
 
 On macOS with podman instead of Docker, put a `docker` script that runs `exec podman "$@"` first
 on your PATH. `X0X_JOBS` (default 4) limits parallel compiles: a podman machine drops
@@ -91,7 +91,7 @@ python3 tools/fm1_install.py --info          # identity of the connected FM-1
 Or make an installer page of your own build, and open it in Chrome or Edge:
 
 ```
-python3 web/pb_installer.py build/PocketBrut-0.9.22.fwsc 0.9.22 installer.html
+python3 web/pb_installer.py build/PocketBrut-0.9.27.fwsc 0.9.27 installer.html
 ```
 
 Installing firmware is at your own risk. If the FM-1 no longer starts but reaches the chip's

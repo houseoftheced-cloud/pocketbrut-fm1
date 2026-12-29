@@ -14,7 +14,7 @@ enum { KEYS_SOUND, KEYS_CHORD, KEYS_CUTOFF, KEYS_RESO,      /* page 1 */
        KEYS_ATTACK, KEYS_DECAY, KEYS_RELEASE, KEYS_VOLUME,  /* page 3 */
        KEYS_ARP0,                                            /* 12..15: the LEAD's arpeggiator (LEAD_ARP) */
        KEYS_NPARAMS = KEYS_ARP0 + 4 };
-enum { KS_JUNO, KS_SUPER, KS_PULSE, KS_FM, KS_WARM, KS_WAVE, KS_HOOVER, KS_RAVE, KS_ORCH, KS_NUM };
+enum { KS_JUNO, KS_SUPER, KS_PULSE, KS_FM, KS_WARM, KS_WAVE, KS_HOOVER, KS_RAVE, KS_ORCH, KS_VOICE, KS_NUM };
 enum { KFX_PHASER, KFX_RATE, KFX_FEEDB, KFX_GLIDE, KFX_VIBR, KFX_APOS, KFX_BPOS, KFX_RISE, KFX_FALL, KEYS_NFX };   /* GLIDE, VIBRATO: the LEAD's; A POS, B POS: WAVE's; RISE, FALL: HOOVER's */
 #define KEYS_NOTES 5
 #define KEYS_LAYERS 4                      /* two take turns for the pattern, two for the fingers: playing over it cuts nothing */
@@ -31,6 +31,7 @@ typedef struct {
     float hp;                             /* HOOVER: what is taken out of its lows; ORCH: the bow's softness */
     int cut;                              /* another note took its place: it does not fall */
     float s1, s2, s3, s4;                 /* two trapezoidal SVFs */
+    float vz[2 * KEYS_NOTES][2];          /* VOICES: the resonators */
 } keys_layer_t;
 
 /* the same synth, one note at a time, is the LEAD; there the last four pots are its arpeggiator's (arp.h) */
@@ -46,6 +47,8 @@ typedef struct {
     float last, vib;                      /* the LEAD: the pitch it was on (GLIDE starts there); the vibrato's phase */
     float cut_mod;                        /* the part's LFO on the cutoff, octaves */
     uint8_t acid[4], ac;                  /* the LEAD: the ACID page (riff.h); ac: an acid line plays */
+    uint32_t rng;                         /* VOICES: the breath */
+    int8_t nz[32];                        /* VOICES: the grain they tear into: a turn of it */
     float lfo, crush_ph, crush_h, dcx, dcy, vol, drv;
     float cho[KEYS_CHO];
 } keys_t;

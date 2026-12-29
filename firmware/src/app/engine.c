@@ -43,7 +43,7 @@ static volatile int32_t count_left;     /* COUNT-IN: samples to the start */
 static int32_t count_beat;
 /* the LEAD and its arpeggiator: a held note, by a finger or the pattern, runs through its chord in time */
 static keys_t lead POOL;
-static struct { uint8_t held, acc; int root, idx; float left; uint32_t rng; uint8_t k[6], nk; float off; } arp;   /* off: samples to the end of an acid line's note, 0 none */   /* held: bit 0 the pattern, 1 a finger */
+static struct { uint8_t held, acc, first; int root, idx; float left; uint32_t rng; uint8_t k[6], nk; float off; } arp;   /* off: samples to the end of an acid line's note, 0 none */   /* held: bit 0 the pattern, 1 a finger */
 static float arp_period(void)
 {
     static const float B[5] = {0.5f, 1.0f / 3.0f, 0.25f, 1.0f / 6.0f, 0.125f};
@@ -56,16 +56,19 @@ static void arp_fire(void)
     lead.ac = lead.pot[LEAD_PATTERN] > 3;
     if (lead.ac) {                 /* an acid line, on the last key: accents, slides, rests */
         const int r = lead.pot[LEAD_PATTERN] - 4, s = arp.idx++, a = riff_is(r, s, RA), d = lead.acid[AC_SLIDE], pa = lead.acid[AC_ACCENT];
+        const int first = arp.first;
         keys_layer_t *l;
-        if (s && riff_is(r, s, R_)) {
+        arp.first = 0;
+        if (!first && riff_is(r, s, R_)) {
             keys_note_off(&lead, 0);
             return;
         }
-        keys_note_on(&lead, arp.root + riff_add(r, s), a ? 1 : arp.acc == 1 ? 0 : arp.acc, s && riff_slide(r, s, d), 0, 0);
+        keys_note_on(&lead, arp.root + (riff_is(r, s, R_) ? 0 : riff_add(r, s)), a ? 1 : arp.acc == 1 ? 0 : arp.acc, !first && riff_slide(r, s, d), 0, 0);
         l = &lead.l[lead.cur[0]];                     /* the ACID page's ACCENT (64: as keys_note_on's own) */
         l->vel = a ? riff_level(1, pa) : l->vel * riff_level(0, pa);
         if (a)
             l->acc = (float)pa * (1.0f / 64.0f);
+        l->acc += riff_open(r, (unsigned)s);
         if (!riff_slide(r, s + 1, d))
             arp.off = arp_period() * 0.55f * riff_len(d);
         return;
@@ -118,6 +121,11 @@ static void lead_on(int note, int acc, int sl, int live)
     if (n)
         return;
     arp.idx = 0;
+    arp.first = 1;
+    if (seq.playing && lead.pot[LEAD_PATTERN] > 3) {  /* an acid line comes in where the bar is: its accents stay on the beat */
+        const float per = arp_period(), at = ((float)(lfo_beats.i & 63u) + lfo_beats.f) * 60.0f * (float)FS / seq_tempo(&seq);
+        arp.idx = (int)(at / per + (live ? 0.4f : 0.5f));   /* (a finger past 0.6: the grid's next note is left out, below) */
+    }
     arp_fire();
     arp.left = arp_period();
     if (live && seq.playing) {                        /* a finger: heard at once, then on the beat's own grid */
@@ -268,11 +276,11 @@ static void guard_apply(void)
 }
 
 /* mixer: per part Level, Rev send, Dly send (a drum machine's add to its voices' own sends) */
-static const char *const LRATE_N[] = {"4BAR", "2BAR", "1BAR", "1/2", "1/4", "1/8", "1/16", "1/8T"};
+static const char *const LRATE_N[] = {"4BAR", "2BAR", "1BAR", "1/2", "1/4", "1/8", "1/16", "1/8T", "1/32"};
 static const char *const LSHAPE_N[] = {"SINE", "SAW", "SQR", "RAND"}, *const LDEST_N[] = {"FILT", "VOL", "PAN"};
 static const x0x_param_t MIX_P[MX_NPARAMS] = {{"LEVEL", 127, 100, 0}, {"REV", 127, 0, 0}, {"DLY", 127, 0, 0},
                                                {"PAN", 127, 64, 0}, {"LOW", 127, 64, 0}, {"HIGH", 127, 64, 0},
-                                               {"RATE", 7, 4, LRATE_N}, {"DEPTH", 127, 0, 0}, {"SHAPE", 3, 0, LSHAPE_N},
+                                               {"RATE", 8, 4, LRATE_N}, {"DEPTH", 127, 0, 0}, {"SHAPE", 3, 0, LSHAPE_N},
                                                {"ON", 2, 0, LDEST_N}};
 static const char *const PART_NAMES[NPARTS] = {"909", "808", "BASS", "KEYS", "LEAD", ""};
 static float mix_level[NPARTS], mix_rev[NPARTS], mix_dly[NPARTS];
@@ -412,12 +420,14 @@ static void mix_set(int v, int i, int val)
     case MX_HIGH: eq_hi[v] = eq_gain(val); break;
     default: if (i >= MX_LRATE && i <= MX_LDEST) lfo_pot[v][i - MX_LRATE] = (uint8_t)val; break;
     }
+    if (v == PART_303B && i == MX_LEVEL)
+        mix_level[v] *= 1.58f;                        /* KEYS: +4 dB, a little over BASS and LEAD at the same number */
     if (v == PART_808 && i == MX_LEVEL)
         mix_level[v] *= 2.23f;                        /* the two machines' own levels: the kick as loud as it was picked */
 }
 static void lfo_run(uint32_t n)                       /* before each stretch: where every LFO is */
 {
-    static const float PER[8] = {1.0f / 16.0f, 1.0f / 8.0f, 1.0f / 4.0f, 1.0f / 2.0f, 1.0f, 2.0f, 4.0f, 3.0f};   /* cycles a beat */
+    static const float PER[9] = {1.0f / 16.0f, 1.0f / 8.0f, 1.0f / 4.0f, 1.0f / 2.0f, 1.0f, 2.0f, 4.0f, 3.0f, 8.0f};   /* cycles a beat */
     static uint8_t ran;
     int p;
     if (seq.playing && !ran)
@@ -444,7 +454,7 @@ static void lfo_run(uint32_t n)                       /* before each stretch: wh
             continue;
         }
         lfo_was[p] = 1;
-        k = ((float)(lfo_beats.i & 15u) + lfo_beats.f) * PER[q[0] & 7];
+        k = ((float)(lfo_beats.i & 15u) + lfo_beats.f) * PER[q[0] > 8 ? 8 : q[0]];
         ph = k - fm_floorf(k);
         switch (q[2]) {
         case 1: v = 1.0f - 2.0f * ph; break;                            /* SAW: opens, then closes */

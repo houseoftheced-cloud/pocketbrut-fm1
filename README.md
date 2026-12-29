@@ -12,7 +12,7 @@ chords and a lead, all playing at once. Pick a sound, press REC, play.
 
 | Part | What it does |
 |---|---|
-| **909** | 11 drum voices with an 808-style kick and a drive per sound; 8 kits, each with its own snare and hats (TYPE mixes them) |
+| **909** | 11 drum voices with an 808-style kick and a drive per sound; 9 kits, each with its own snare and hats (TYPE mixes them) |
 | **BASS** | A synthwave bass: hold a note and it pulses in time (8ths, 16ths, octaves, gallop, five acid lines...), growling 808s, with a sub, drive and glitch |
 | **KEYS** | One key plays a whole chord: pads, an orchestra, brass, dirty saws, wide open chords |
 | **LEAD** | A synth lead with an arpeggiator, a glide and a late vibrato for singing, lap-steel-like lines; hoover and rave sounds |
@@ -21,7 +21,7 @@ chords and a lead, all playing at once. Pick a sound, press REC, play.
 - Sounds to play with the knobs: A POS and B POS (or RISE and FALL) sit on the first page, beside CUTOFF
 - An ACID page on the acid lines: SQUELCH, ACCENT, SLIDE, FOLD
 - Delay, reverb, phaser, grain, crush and EQ; an LFO; pump and a multiband OTT on the master
-- 74 presets, a mixer, live recording with a count-in, overdub, undo note by note, takes of 1 to 16 bars
+- 77 presets, a mixer, live recording with a count-in, overdub, undo note by note, takes of 1 to 16 bars
 - The keys light up to help you play: the notes you used, the next one to play, or the other parts' notes
 - Four looks: Hardware, Darksynth, Chrome, Amber
 
@@ -32,7 +32,7 @@ chords and a lead, all playing at once. Pick a sound, press REC, play.
 
 ## Install
 
-From this repository's Releases page, download `PocketBrut-Installer-0.9.22.html`, open it in Chrome or Edge on a computer,
+From this repository's Releases page, download `PocketBrut-Installer-0.9.27.html`, open it in Chrome or Edge on a computer,
 plug the FM-1 in over USB and click Install. The `.fwsc` file is for other updaters, such as
 [The Firmware Hub](https://thefirmwarehub.com).
 Save your work first. PocketBrut does not open projects made with X0X.
@@ -43,7 +43,8 @@ The [cheat sheet](docs/cheatsheet.pdf) (3 pages, also [in French](docs/antiseche
 
 ## Sounds
 
-Everything is synthesised, except the 909's hi-hat, ride and crash: short samples from
+Everything is synthesised, except a few real hats and snares (CC0, from VCSL and Virtuosity Drums, see
+`assets/drums/README.txt`) and the 909's hi-hat, ride and crash: short samples from
 [ER-99](https://github.com/matthewcieplak/er-99) (Matthew Cieplak) via
 [9W9](https://github.com/athousanddetails/schwung-9W9), GPL-3.0.
 
@@ -60,7 +61,7 @@ It is not affiliated with M-VAVE, Roland, or the authors above.
 
 ## Build
 
-See [BUILDING.md](BUILDING.md). In short: `./build.sh --release 0.9.22`.
+See [BUILDING.md](BUILDING.md). In short: `bash build.sh --release 0.9.27`.
 
 ## Licence
 

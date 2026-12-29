@@ -1,0 +1,87 @@
+# 0.9.27: a hand holds HOME for BUILD, the other plays the LEAD: it plays on, no pattern changes, nothing is muted
+wait 300
+line 0 0 45 16
+tapkey b0
+tapkey w0
+tapkey w4
+snapproj
+turn ALGO 1
+turn ALGO 1
+turn ALGO 1
+expect part 4
+tap PLAY
+wait 1500
+press HOME
+turn K2 30 30
+key w7 down
+wait 200
+key w7 up
+key b0 down
+wait 100
+key b0 up
+key b1 down
+wait 100
+key b1 up
+key w3 down
+wait 100
+release HOME
+expect build 200
+wait 300
+key w3 up
+wait 4000
+expect pattern 1
+expect mute 0
+expect part 4
+expect build 0
+expect projsame 1
+# STUTTER, the same
+press HOME
+turn K3 4 30
+key w7 down
+wait 200
+key w7 up
+key b0 down
+wait 100
+key b0 up
+release HOME
+wait 7500
+expect pattern 1
+expect mute 0
+expect stut 0
+# before the knob: an empty pattern is asked twice while it plays
+press HOME
+key w5 down
+wait 100
+key w5 up
+turn K2 30 30
+release HOME
+wait 2500
+expect pattern 1
+# asked twice: there it goes
+press HOME
+key w5 down
+wait 100
+key w5 up
+wait 300
+shot bk1.png
+key w5 down
+wait 100
+key w5 up
+release HOME
+wait 2500
+expect pattern 6
+# back to one with notes: at once. And HOME + black still mutes, on its own
+press HOME
+key w0 down
+wait 100
+key w0 up
+key b1 down
+wait 100
+key b1 up
+release HOME
+wait 2500
+expect pattern 1
+where
+peakreset
+wait 1000
+expect peak_db_min -40

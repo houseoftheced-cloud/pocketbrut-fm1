@@ -54,8 +54,8 @@ static const d9_pspec_t d9_bd_p[] = {
 };
 /* PocketBrut: the snare's TYPE: what the 909's circuit is given. ratio, mix: the second drum mode; sweep, ms: how far over its
  * note it starts and how long it falls; body: its level and how long it rings; noise: from .. to Hz, held ms, its length, level */
-enum { SD_909, SD_808, SD_GATED, SD_TRASH, SD_CRACK, SD_CLAP, SD_ZAP, SD_DUST, SD_NUM };
-static const char *const d9_sd_names[SD_NUM] = { "909", "808", "GATED", "TRASH", "CRACK", "CLAP", "ZAP", "DUST" };
+enum { SD_909, SD_808, SD_GATED, SD_TRASH, SD_CRACK, SD_CLAP, SD_ZAP, SD_DUST, SD_STUDIO, SD_LIVE, SD_NUM };   /* STUDIO, LIVE: real ones (assets/drums) */
+static const char *const d9_sd_names[SD_NUM] = { "909", "808", "GATED", "TRASH", "CRACK", "CLAP", "ZAP", "DUST", "STUDIO", "LIVE" };
 static const struct { float tune, ratio, mix, sweep, ms, body, ring, hp, lp, hold, len, noise; } SDT[SD_NUM] = {
     {1.00f, 1.585f, 0.40f, 1.045f, 30.0f, 1.00f, 1.00f, 1000.0f,     0.0f,  24.0f, 1.00f, 1.00f},
     {0.92f, 1.830f, 0.80f, 1.010f, 10.0f, 0.95f, 0.75f, 2200.0f,  9000.0f,   2.0f, 0.60f, 0.70f},
@@ -64,7 +64,9 @@ static const struct { float tune, ratio, mix, sweep, ms, body, ring, hp, lp, hol
     {1.70f, 1.700f, 0.50f, 1.600f, 12.0f, 0.70f, 0.30f, 2800.0f, 15000.0f,   3.0f, 0.42f, 1.60f},
     {0.95f, 1.585f, 0.25f, 1.100f, 25.0f, 0.25f, 0.45f,  800.0f,  4200.0f,  44.0f, 1.20f, 1.70f},
     {0.72f, 1.500f, 0.20f, 8.000f, 70.0f, 1.10f, 0.80f, 4000.0f, 14000.0f,   4.0f, 0.35f, 0.55f},
-    {0.80f, 1.400f, 0.45f, 1.200f, 45.0f, 0.90f, 0.55f,  200.0f,  2600.0f,  30.0f, 0.85f, 1.60f}};
+    {0.80f, 1.400f, 0.45f, 1.200f, 45.0f, 0.90f, 0.55f,  200.0f,  2600.0f,  30.0f, 0.85f, 1.60f},
+    {1.00f, 1.585f, 0.40f, 1.045f, 30.0f, 1.35f, 4.00f, 1000.0f,     0.0f,  24.0f, 1.00f, 1.00f},
+    {1.00f, 1.585f, 0.40f, 1.045f, 30.0f, 1.35f, 4.00f, 1000.0f,     0.0f,  24.0f, 1.00f, 1.00f}};
 static const d9_pspec_t d9_sd_p[] = {
     EXP("Tune", F_TUNE, 64, SD_TUNE), EXP("Tone", F_TONE, 68, SD_TONE),
     LIN("Snappy", F_SNAPPY, 64, 0.0f, 1.0f), LIN("Decay", F_DECAY, 41, 120.0f, 800.0f),   /* X0X: 9W9's fixed 340 ms */
@@ -90,12 +92,20 @@ static const d9_pspec_t d9_cp_p[] = {
     LEVEL(122), EXP("Tune", F_TUNE, 63, CP_TUNE), EXP("Tail", F_TAIL, 63, CP_TAIL), DRIVE(30), DIST, SENDS, PAN,
 };
 /* PocketBrut: the hats' TYPE: where the sound comes from, its band, how long it rings, its level */
-enum { HH_909, HH_808, HH_NOISE, HH_TRASH, HH_SHAKE, HH_DARK, HH_METAL, HH_DUST, HH_NUM };
-static const char *const d9_hh_names[HH_NUM] = { "909", "808", "NOISE", "TRASH", "SHAKE", "DARK", "METAL", "DUST" };
+/* 0.9.24: plain hats, in the 909's spirit. CRYSTL, SILK, NATURL: real ones; ELECTR: the 909's, higher and
+ * driven; TICK: the tip of a real one. DUST is the old sampler's. tau, tauo: ms its closed and its open one die away in,
+ * DECAY at its default; hp, lp: for all but DUST lp is a second high-pass */
+enum { HH_909, HH_CRYSTAL, HH_ELECTRO, HH_TICK, HH_SILK, HH_DUST, HH_NATURAL, HH_NUM };
+static const char *const d9_hh_names[HH_NUM] = { "909", "CRYSTL", "ELECTR", "TICK", "SILK", "DUST", "NATURL" };
 static const char *const d9_foot_names[2] = { "OFF", "ON" };
-static const struct { float hp, lp, ring, gain; } HHT[HH_NUM] = {
-    {0.0f, 0.0f, 1.0f, 1.0f},       {7200.0f, 15000.0f, 0.9f, 1.9f}, {9000.0f, 17000.0f, 0.7f, 0.75f}, {2200.0f, 9000.0f, 1.2f, 0.32f},
-    {4200.0f, 7600.0f, 1.0f, 1.0f}, {900.0f, 4600.0f, 1.5f, 0.85f},   {2600.0f, 8200.0f, 0.8f, 0.45f},  {700.0f, 3800.0f, 0.9f, 1.15f}};
+static const struct { float hp, lp, gain, gaino, tau, tauo; } HHT[HH_NUM] = {
+    {0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f},
+    {6000.0f, 0.0f, 0.30f, 0.23f, 50.0f, 220.0f},
+    {5500.0f, 0.0f, 0.20f, 0.13f, 30.0f, 160.0f},
+    {7500.0f, 5000.0f, 0.40f, 0.26f, 28.0f, 150.0f},
+    {2500.0f, 0.0f, 0.25f, 0.20f, 50.0f, 200.0f},
+    {700.0f, 3800.0f, 1.15f, 1.15f, 0.0f, 0.0f},
+    {900.0f, 0.0f, 0.70f, 0.27f, 70.0f, 300.0f}};
 #define HAT_TYPE { { "TYPE", HH_NUM - 1, HH_909, d9_hh_names }, F_TYPE, CV_SW, 0, 0.0f, 0.0f }
 static const d9_pspec_t d9_ch_p[] = {
     EXP("Decay", F_DECAY, 84, CH_DECAY), LEVEL(89), EXP("Tune", F_TUNE, 64, SMP_PITCH), DRIVE(0), DIST, SENDS, PAN,
@@ -386,6 +396,35 @@ void drum909_init(drum909_t *d)
             d->pots[v][i] = d9_specs[v][i].ui.def;
 }
 
+/* the real drums: IMA ADPCM, decoded as it goes, between two samples */
+static void d9_ad_start(d9_ad_t *a, const uint8_t *buf, uint32_t len)
+{
+    a->buf = buf; a->len = len; a->at = 0; a->ph = 1.0f; a->pred = 0; a->k = 40; a->a = a->b = 0;
+}
+static inline float d9_ad_tick(d9_ad_t *a, float rate)
+{
+    static const int8_t NEXT[8] = {-1, -1, -1, -1, 2, 4, 6, 8};
+    a->ph += rate;
+    while (a->ph >= 1.0f) {
+        a->ph -= 1.0f;
+        a->a = a->b;
+        if (a->at < a->len) {
+            const int c = a->buf[a->at >> 1] >> ((a->at & 1u) << 2) & 15, st = x0x_ad_step[a->k];
+            int d = st >> 3, k = a->k + NEXT[c & 7], p;
+            if (c & 4) d += st;
+            if (c & 2) d += st >> 1;
+            if (c & 1) d += st >> 2;
+            p = c & 8 ? a->pred - d : a->pred + d;
+            a->pred = p > 32767 ? 32767 : p < -32768 ? -32768 : p;
+            a->k = k < 0 ? 0 : k > 88 ? 88 : k;
+            a->b = a->pred;
+            a->at++;
+        } else
+            a->b = 0;
+    }
+    return ((float)a->a + (float)(a->b - a->a) * a->ph) * (1.0f / 32768.0f);
+}
+
 /* ===================================================================== */
 /* Triggers (er99_engine_trigger and the voices' *_trigger)                */
 /* ===================================================================== */
@@ -491,6 +530,11 @@ void drum909_trigger(drum909_t *d, int voice, float vel)
         b->noise_hold = (int32_t)(SDT[ty].hold * D9_MS);
         b->tune = tune; b->decay = ring; b->noise_decay = len;
         b->age = 0;
+        if (ty == SD_STUDIO)
+            d9_ad_start(&b->ad, x0x_ad_snare_studio, X0X_AD_SNARE_STUDIO_LEN);
+        else if (ty == SD_LIVE)
+            d9_ad_start(&b->ad, x0x_ad_snare_live, X0X_AD_SNARE_LIVE_LEN);
+        b->ad_lo = b->ad_tone = 0.0f;
         break;
     }
     case DR_LT: case DR_MT: case DR_HT:
@@ -539,18 +583,36 @@ void drum909_trigger(drum909_t *d, int voice, float vel)
         s->close = 0;
         s->age = 0;
         if (s->type) {
-            const float ring = s->decay * HHT[s->type].ring;
+            const float ta = voice == DR_OH ? HHT[s->type].tauo * (11.5f / 456.0f) : HHT[s->type].tau * (11.5f / 109.0f);
+            const float ring = s->decay * (ta > 0.0f ? ta : 0.9f);   /* DECAY at its default: the TYPE's own */
             if (s->type_was != s->type) {
                 s->type_was = s->type;
                 d9_biquad_set(&s->hp, D9_HP, HHT[s->type].hp, 0.9f);
-                d9_biquad_set(&s->lp, D9_LP, HHT[s->type].lp, 0.7071f);
+                d9_biquad_set(&s->lp, s->type == HH_DUST ? D9_LP : D9_HP, HHT[s->type].lp > 0.0f ? HHT[s->type].lp : 5000.0f, 0.7071f);
             }
             d9_env_exp(&s->out, 0.00001f, ring * 0.001f * D9_SR);
             s->mute = d9_ceil(ring * 0.001f * D9_SR);
         }
         s->hold = 0;
         s->gap = 1.0f;
-        if (voice == DR_OH && !s->foot) {             /* PocketBrut: it opens, stays open, and dies away: no stick, no tchik */
+        s->is_open = voice == DR_OH;
+        if (voice == DR_CH || voice == DR_OH) {
+            const int o = voice == DR_OH, ty = s->type;
+            if (!o) {
+                s->buf = x0x_smp_hh;
+                s->len = X0X_SMP_HH_LEN;
+            }
+            if (ty == HH_SILK)
+                d9_ad_start(&s->ad, o ? x0x_ad_open_loose : x0x_ad_hat_soft, o ? X0X_AD_OPEN_LOOSE_LEN : X0X_AD_HAT_SOFT_LEN);
+            else if (ty == HH_NATURAL)
+                d9_ad_start(&s->ad, o ? x0x_ad_open_studio : x0x_ad_hat_studio, o ? X0X_AD_OPEN_STUDIO_LEN : X0X_AD_HAT_STUDIO_LEN);
+            else
+                d9_ad_start(&s->ad, o ? x0x_ad_open_bright : x0x_ad_hat_bright, o ? X0X_AD_OPEN_BRIGHT_LEN : X0X_AD_HAT_BRIGHT_LEN);
+        }
+        if (voice == DR_OH && !s->foot && s->type && s->type != HH_DUST) {   /* the plain ones: struck, and they ring */
+            s->buf = x0x_smp_hh;
+            s->len = X0X_SMP_HH_LEN;
+        } else if (voice == DR_OH && !s->foot) {             /* PocketBrut: it opens, stays open, and dies away: no stick, no tchik */
             s->buf = x0x_smp_open;
             s->len = X0X_SMP_OPEN_LEN;
             s->hold = (int32_t)(0.15f * D9_SR);
@@ -651,10 +713,32 @@ static void d9_render_bd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n
     }
 }
 
+/* PocketBrut: a real snare: Tune its speed, Snappy its wires, Tone how bright, Decay how long, Drive as the others' */
+static void d9_render_snare(d9_bt_t *v, const d9_bus_t *bus, int n)
+{
+    const int m = n < v->mute ? n : v->mute;
+    const float rate = v->tune * (1.0f / 204.0f), hi = 0.35f + 1.3f * v->snappy, tn = v->noise_decay * (1.0f / 1000.0f), g = SDT[v->type].body;
+    const float c = tn > 0.92f ? 0.92f : tn < 0.12f ? 0.12f : tn;
+    v->mute -= m;
+    d9_env_anchor(&v->amp);
+    for (int i = 0; i < m; ++i) {
+        float y = d9_ad_tick(&v->ad, rate);
+        v->ad_lo += (y - v->ad_lo) * 0.16f;               /* 1.2 kHz: the drum under it, the wires over it */
+        y = v->ad_lo + (y - v->ad_lo) * hi;
+        v->ad_tone += (y - v->ad_tone) * c;
+        y = d9_shape(&v->shape, v->ad_tone * g, v->crush_st) * d9_env_tick(&v->amp);
+        d9_emit(bus, i, y * v->out_gain);
+    }
+}
+
 /* Snare (er99_bt_render, two shells + ENV4 noise). Its click path is pinned
  * off (attack 0 at every trigger), so it is not computed: 0 either way. */
 static void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bus, int n)
 {
+    if (v->type >= SD_STUDIO) {
+        d9_render_snare(v, bus, n);
+        return;
+    }
     const int m = n < v->mute ? n : v->mute;
     v->mute -= m;
     d9_env_anchor(&v->pitch);
@@ -801,43 +885,34 @@ static void d9_render_clap(d9_clap_t *v, const float *nz, const d9_bus_t *bus, i
 /* Hats, ride, crash (render_sampler). Past the sample's end and at a whole-number rate: after Optimist
  * (github.com/w0ts/optimist 537fbf00, GPL-3.0-only), the same samples */
 /* a hat that is not the 909's: six squares, noise, or the 909's own put through something. env: the hit's */
-static void d9_render_hat(d9_smp_t *s, const float *nz, const d9_bus_t *bus, int m)
+static void d9_render_hat(d9_smp_t *s, const d9_bus_t *bus, int m)
 {
-    static const float SQ[6] = {263.0f, 400.0f, 421.0f, 474.0f, 587.0f, 845.0f}, RM[4] = {1370.0f, 2113.0f, 3170.0f, 4561.0f};
-    const int ty = s->type, drive = s->drive > 0.25f, step = ty == HH_DUST ? 7 : ty == HH_TRASH ? 3 : 1;
-    const float gain = HHT[ty].gain, pre = 1.0f + s->drive * 0.5f, k = s->pitch * (4294967296.0f / D9_SR);
-    uint32_t w[6];
-    int i, j;
-    if (ty == HH_808 || ty == HH_METAL)
-        for (j = 0; j < 6; ++j)
-            w[j] = (uint32_t)((ty == HH_808 ? SQ[j] : RM[j & 3]) * k);
+    const int ty = s->type, drive = s->drive > 0.25f, has909 = ty == HH_ELECTRO || ty == HH_DUST;
+    const float gain = s->is_open ? HHT[ty].gaino : HHT[ty].gain, pre = 1.0f + s->drive * 0.5f;
+    int i;
     for (i = 0; i < m; ++i) {
-        float v = 0.0f;
-        if (ty == HH_808) {
-            for (j = 0; j < 6; ++j)
-                v += (s->sq[j] += w[j]) >> 31 ? 0.17f : -0.17f;
-        } else if (ty == HH_METAL) {
-            const uint32_t a = s->sq[0] += w[0], b = s->sq[1] += w[1], c = s->sq[2] += w[2], e = s->sq[3] += w[3];
-            v = ((a ^ b) >> 31 ? 0.5f : -0.5f) + ((c ^ e) >> 31 ? 0.3f : -0.3f);
-        } else if (ty == HH_NOISE || ty == HH_SHAKE) {
-            v = nz[i];
-            if (ty == HH_SHAKE && s->age < 350)       /* the grains take a moment to hit the wall */
-                v *= (float)s->age * (1.0f / 350.0f);
-        } else {
-            const uint32_t at = ty == HH_DARK ? s->pos >> 1 : s->pos;
-            if (s->pos >= s->len - 2 && s->len == X0X_SMP_OPEN_LEN)
-                s->pos -= 9000;                       /* (a long one goes round its middle: it is all hiss) */
-            if (at < s->len && s->age % step == 0)
-                s->held = (float)x0x_mulaw[s->buf[at]] * (1.0f / 32768.0f);
-            else if (at >= s->len)
+        float v;
+        if (has909) {                                 /* the 909's own */
+            if (s->pos < s->len) {
+                if (ty != HH_DUST || s->age % 7 == 0)
+                    s->held = (float)x0x_mulaw[s->buf[s->pos]] * (1.0f / 32768.0f);
+            } else
                 s->held = 0.0f;
-            v = ty == HH_TRASH ? d9_tanh(9.0f * s->held) : s->held;
+            v = s->held;
             const uint32_t f2 = s->frac + s->incf;
             s->pos += s->inc + (f2 < s->frac);
+            if (ty == HH_ELECTRO && s->age % 6 == 5)  /* a sixth faster: higher */
+                s->pos++;
             s->frac = f2;
-        }
+        } else
+            v = d9_ad_tick(&s->ad, s->pitch);
         s->age++;
-        v = d9_biquad_tick(&s->lp, d9_biquad_tick(&s->hp, v)) * gain * d9_env_tick(&s->out);
+        v = d9_biquad_tick(&s->hp, v);
+        if (HHT[ty].lp > 0.0f)
+            v = d9_biquad_tick(&s->lp, v);
+        if (ty == HH_ELECTRO)
+            v = d9_tanh(3.0f * v);
+        v *= gain * d9_env_tick(&s->out);
         if (s->gap < 1.0f) {                          /* the cymbals part: from "shh", low and close, to "tss" */
             s->gap += 1.0f / (0.075f * D9_SR);
             s->lp1 += (v - s->lp1) * 0.40f;
@@ -895,7 +970,7 @@ static void d9_render_smp(d9_smp_t *s, const float *nz, const d9_bus_t *bus, int
     s->mute -= m;
     if (s->type && s->buf != x0x_smp_chick) {
         d9_env_anchor(&s->out);
-        d9_render_hat(s, nz, bus, m);
+        d9_render_hat(s, bus, m);
         return;
     }
     const int drive = s->drive > 0.25f;

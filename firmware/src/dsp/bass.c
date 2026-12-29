@@ -7,7 +7,7 @@
 #define SR 44100.0f
 static const char *const N_SOUND[] = {"SAW", "TURBO", "SQUARE", "REESE", "METAL", "808"};
 static const char *const N_OO[] = {"OFF", "ON"};
-static const char *const N_PAT[] = {"8TH", "OFFBT", "16TH", "ROLL", "GALOP", "OCT 8", "OCT16", "RUN", "ACID1", "ACID2", "ACID3", "ACID4", "ACID5"};
+static const char *const N_PAT[] = {"8TH", "OFFBT", "16TH", "ROLL", "GALOP", "OCT 8", "OCT16", "RUN", "ACID1", "ACID2", "ACID3", "ACID4", "ACID5", "BEAT1", "BEAT2", "BEAT3", "BEAT4", "BEAT5"};
 static const char *const N_OCT[] = {"-2", "-1", "0", "+1"};
 static const x0x_param_t P[BASS_NPARAMS] = {
     {"SOUND", BS_NUM - 1, BS_SAW, N_SOUND}, {"CUTOFF", 127, 66, 0}, {"RESO", 127, 34, 0}, {"SUB", 127, 42, 0},
@@ -87,6 +87,10 @@ static void acid(bass_t *b, int r, int s, int first, float len16)   /* ACID1..5:
         b->vel = riff_level(1, b->acid[AC_ACCENT]);
     } else
         b->vel *= riff_level(0, b->acid[AC_ACCENT]);
+    if (s < b->last16)                                /* another bar */
+        b->bar++;
+    b->last16 = (uint8_t)s;
+    b->acc += riff_open(r, (unsigned)(b->bar & 3) * 16u + (unsigned)s);
 }
 
 static void pulse(bass_t *b, int step, int first, float len16)

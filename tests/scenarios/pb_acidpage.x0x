@@ -11,7 +11,7 @@ turn K1 5
 expect sound2.7.0 64
 # an acid one: the page is first, at rest
 turn PRESET -1
-turn PRESET -9
+turn PRESET -11
 expect sound2.4.13 8
 tap EDIT
 tap FX

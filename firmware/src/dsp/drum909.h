@@ -25,6 +25,9 @@ enum { DR_BD, DR_SD, DR_LT, DR_MT, DR_HT, DR_RS, DR_CP, DR_CH, DR_OH, DR_CR, DR_
 #define DR_NZ_BUF (DR_NZ_HIST + 2 * 256)
 
 /* BD and SD: 9W9's er99_bt_t */
+/* PocketBrut: a real drum, 4-bit ADPCM, read from its start at any speed */
+typedef struct { const uint8_t *buf; uint32_t len, at; float ph; int32_t pred, k, a, b; } d9_ad_t;
+
 typedef struct {
     /* panel values (engineering units) */
     float tune, sweep_depth, sweep_time, decay, attack, click_tone, level;
@@ -43,6 +46,8 @@ typedef struct {
     int32_t type, type_was, age;       /* PocketBrut: the SD's TYPE (SD_*), the one its filters are set for, samples since the hit */
     float ratio, noise_len;            /* the hit's */
     float held;                        /* DUST: the noise, held a few samples */
+    d9_ad_t ad;                        /* STUDIO, LIVE: the real snares */
+    float ad_lo, ad_tone;
 } d9_bt_t;
 
 /* LT/MT/HT: 9W9's er99_tom_t (three VCOs); reads the panel from a d9_bt_t */
@@ -90,9 +95,10 @@ typedef struct {
     float crush_st[2];
     int32_t mute;
     int32_t type, type_was, foot, age;   /* PocketBrut: the hats' TYPE (HH_*), the one the filters are set for; FOOT; samples since the hit */
-    uint32_t sq[6];
     float held;
     d9_biquad_t hp, lp;
+    int32_t is_open;
+    d9_ad_t ad;                   /* the real hats: which, and where it is */
     int32_t hold;                 /* the open hat: samples it stays wide open before it dies away */
     float gap;                    /* how far it is open: 0 .. 1; 1 for the others */
     float lp1;

@@ -9,7 +9,7 @@ turn ALGO 1
 turn PRESET -10
 expect sound2.6.13 14
 turn ALGO 1
-turn PRESET -9
+turn PRESET -11
 turn PRESET -1
 expect sound2.6.14 15
 tap FX

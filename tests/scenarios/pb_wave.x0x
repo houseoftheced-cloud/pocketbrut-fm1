@@ -54,7 +54,7 @@ key w2 up
 tap HOME
 # LEAD: RAVE RISE is the last, HOOVER and FERRAILLE before it
 turn ALGO 1
-turn PRESET -6
+turn PRESET -8
 expect sound2.4.0 7
 expect sound2.5.7 32
 expect sound5.4.2 0
@@ -92,7 +92,7 @@ wait 100
 shot wv_lead.png
 # on an ENV page, the page stays the same one; another sound: no WAVE page left
 tap ENV
-turn PRESET 8
+turn PRESET 10
 expect sound2.4.0 1
 expect sound2.5.5 0
 wait 100

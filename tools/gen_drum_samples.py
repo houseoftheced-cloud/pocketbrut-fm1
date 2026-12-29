@@ -104,6 +104,31 @@ def arr(ctype, name, vals, fmt=str, per=12, shared=False):
     return "\n".join(lines)
 
 
+DRUMS = SRC / "assets" / "drums"
+REAL = ["hat_bright", "hat_studio", "hat_soft", "open_bright", "open_studio", "open_loose", "snare_studio", "snare_live"]
+AD_STEP = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157,
+           173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707,
+           1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635,
+           13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767]
+AD_NEXT = [-1, -1, -1, -1, 2, 4, 6, 8]
+
+
+def adpcm(pcm):
+    """IMA ADPCM, 4 bits a sample, the low nibble first. It starts from 0 with the step at index 40"""
+    p, k, out = 0, 40, []
+    for v in pcm:
+        st, best = AD_STEP[k], None
+        for c in range(16):                             # the nibble that lands nearest
+            d = (st >> 3) + (st if c & 4 else 0) + (st >> 1 if c & 2 else 0) + (st >> 2 if c & 1 else 0)
+            q = max(-32768, min(32767, p - d if c & 8 else p + d))
+            if best is None or abs(q - v) < best[0]:
+                best = (abs(q - v), c, q)
+        p, k = best[2], max(0, min(88, k + AD_NEXT[best[1] & 7]))
+        out.append(best[1])
+    out += [0] * (len(out) & 1)
+    return [out[i] | out[i + 1] << 4 for i in range(0, len(out), 2)]
+
+
 MU_BIAS, MU_CLIP = 0x84, 32635
 
 
@@ -203,6 +228,11 @@ def main():
         total += len(pcm)
         hdr += [f"/* the foot's hat (foot_hat) */", f"#define {name.upper()}_LEN {len(pcm)}u",
                 arr("uint8_t", name, [mulaw_enc(v) for v in pcm], per=24), ""]
+    hdr += ["/* real hats and snares (assets/drums, CC0), 4-bit IMA ADPCM */", arr("int16_t", "x0x_ad_step", AD_STEP, per=16), ""]
+    for n in REAL:
+        pcm = read_wav(DRUMS / (n + ".wav"))[0]
+        total += len(pcm) // 2
+        hdr += [f"#define X0X_AD_{n.upper()}_LEN {len(pcm)}u", arr("uint8_t", "x0x_ad_" + n, adpcm(pcm), per=24), ""]
     out_s.write_text("\n".join(hdr))
 
     tab = [f32(math.tanh(TANH_MAX * i / TANH_N)) for i in range(TANH_N + 2)]

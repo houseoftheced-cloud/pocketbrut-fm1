@@ -258,7 +258,7 @@ static const char *const QUANT_N[] = {"16TH", "8TH", "BEAT"};
 static const char *const BARS_N[] = {"1", "2", "4", "8", "12", "16"};
 static const x0x_param_t BARS_P = {"BARS", 5, 0, BARS_N};
 static int bars_get(void);
-static const char *const LINE_N[NRIFF] = {"ACID1", "ACID2", "ACID3", "ACID4", "ACID5"};
+static const char *const LINE_N[NRIFF] = {"ACID1", "ACID2", "ACID3", "ACID4", "ACID5", "BEAT1", "BEAT2", "BEAT3", "BEAT4", "BEAT5"};
 static const x0x_param_t LINE_P = {"LINE", NRIFF - 1, 0, LINE_N};
 /* an acid line is what the part's ARP plays: which, from 1; 0: none */
 static int acid_line(void)
@@ -887,7 +887,7 @@ static int own_pots(int v)
 static void add_first_page(int v)
 {
 #define EV(i) PR(R_ENG, T_303, v, i)
-    const int snd = proj.sound.v[T_303][v][KEYS_SOUND], x = !v ? (int)GL_APOS : snd == KS_WAVE || snd == KS_ORCH ? (int)KFX_APOS : (int)KFX_RISE;
+    const int snd = proj.sound.v[T_303][v][KEYS_SOUND], x = !v ? (int)GL_APOS : snd == KS_WAVE || snd == KS_ORCH || snd == KS_VOICE ? (int)KFX_APOS : (int)KFX_RISE;
     if (own_pots(v))
         add_page("SOUND", EV(KEYS_SOUND), EV(v ? (int)KEYS_CUTOFF : (int)BASS_CUTOFF), PR(R_ENG, T_303, v == 4 ? 5 : v ? 3 : 2, x), PR(R_ENG, T_303, v == 4 ? 5 : v ? 3 : 2, x + 1));
     else if (v == 4)
@@ -3268,9 +3268,14 @@ static void goto_part(int p)
     say(PART_N[p], 0);
 }
 
+/* BUILD or STUTTER turned since HOME went down: its keys play on, they pick no pattern and mute nothing (played over a BUILD, the
+ * LEAD went to an empty pattern: the drums, the bass, all of it gone) */
+static uint8_t home_gest;
+
 static void key_event(int k, int down)
 {
     key_tap_ms = plat_key_tap_ms(k);
+    const int gest = home_gest && (ui.btn & (1u << B_HOME)) && is_303(), home = !gest && (ui.btn & (1u << B_HOME));
     int w = KEY_WHITE[k], bl = KEY_BLACK[k], wp = w >= 0 ? ui.pbank * 16 + w : -1;   /* wp: a white key's pattern */
     if (!down)
         held_drop(k);
@@ -3296,10 +3301,14 @@ static void key_event(int k, int down)
     }
     /* PocketBrut: two gestures, the same on every screen. HOME held + black 1-5: that part's mute. HOME
      * tapped, then black 1-5: that part */
-    if (bl >= 0 && (ui.btn & (1u << B_HOME)) && drum_mix_page() < 0) {
+    if (bl >= 0 && home && drum_mix_page() < 0) {
         ui.btn_used |= 1u << B_HOME;
         if (down && bl < NVIS)
             mute_part(VIS[bl]);
+        return;
+    }
+    if (gest) {                                        /* the hand on the knob holds HOME: the other goes on playing */
+        bass_kbd(k, down);
         return;
     }
     if (bl >= 0 && ui.view == V_HOME) {
@@ -3307,7 +3316,7 @@ static void key_event(int k, int down)
             goto_part(VIS[bl]);
         return;
     }
-    if (ui.view == V_SONG && !(ui.btn & (1u << B_HOME))) {   /* SONG: white = the bar's pattern, black = its mutes */
+    if (ui.view == V_SONG && !home) {   /* SONG: white = the bar's pattern, black = its mutes */
         int k = ui.song_sel;
         if (!down || k >= NSONG || (w < 0 && bl >= NVIS))
             return;
@@ -3324,12 +3333,12 @@ static void key_event(int k, int down)
         mark_dirty();
         return;
     }
-    if (w >= 0 && (ui.view == V_HOME || ui.view == V_GLO) && !(ui.btn & (1u << B_HOME)) && is_drum())
+    if (w >= 0 && (ui.view == V_HOME || ui.view == V_GLO) && !home && is_drum())
         return;                                        /* (no drum steps from a screen that does not show them) */
     /* PocketBrut: HOME held, on every screen. (On HOME a white key alone went to its pattern too: trying sounds there
      * with PRESETS sent you to an empty one. Now it plays the instrument) */
-    if (w >= 0 && (ui.btn & (1u << B_HOME))) {
-        if (ui.btn & (1u << B_HOME))
+    if (w >= 0 && home) {
+        if (home)
             ui.btn_used |= 1u << B_HOME;
         if (down) {
             if (ui.chain_first >= 0 && ui.chain_first != wp) {
@@ -3340,6 +3349,18 @@ static void key_event(int k, int down)
                 put_i(q, (ui.chain_first < wp ? wp : ui.chain_first) + 1);
                 say("CHAIN P", t);
             } else {
+                static int8_t want = -1;               /* 0.9.27: playing, an empty one is asked twice: everything would stop */
+                static uint32_t want_t;
+                if (seq.playing && !pattern_used(&proj.pat[wp]) && pattern_used(&proj.pat[seq.ppat[PART_909]]) &&
+                    (want != wp || plat_ms() - want_t > 2500u)) {
+                    char t[24];
+                    want = (int8_t)wp;
+                    want_t = plat_ms();
+                    put_s(put_i(put_s(t, "P"), wp + 1), " IS EMPTY:");
+                    say(t, " AGAIN TO GO");
+                    return;
+                }
+                want = -1;
                 ui.chain_first = (int8_t)wp;
                 seq_chain(&seq, 0, 0);
                 proj.arr.song.rsv[1] = 0;
@@ -3355,7 +3376,7 @@ static void key_event(int k, int down)
         }
         return;
     }
-    if (bl >= 0 && (ui.btn & (1u << B_HOME)) && (drum_mix_page() >= 0 || mix_parts())) {
+    if (bl >= 0 && home && (drum_mix_page() >= 0 || mix_parts())) {
         ui.btn_used |= 1u << B_HOME;                  /* MIX + HOME + black key: mute that channel */
         if (down && drum_mix_page() >= 0)
             mute_track(drum_mix_page(), bl);
@@ -3389,7 +3410,7 @@ static void key_event(int k, int down)
     }
     if (ui.view == V_FX || (ui.view == V_MIX && (is_drum() || bl >= 0)))   /* MIX: the white keys play the instrument; else nothing (they used to */
         return;                                       /* play the part's steps or the break's slices) */
-    if (is_drum() && bl >= 0 && (ui.btn & (1u << B_HOME))) {   /* HOME + black key: mute that track */
+    if (is_drum() && bl >= 0 && home) {   /* HOME + black key: mute that track */
         ui.btn_used |= 1u << B_HOME;
         if (down)
             mute_track(ui.part, bl);
@@ -3797,13 +3818,14 @@ static const char *sound_name(void)
 static void preset_turn(int by)
 {
     int n = ui.part == PART_909 ? NOF(KIT_PRE) : ui.part == PART_303A ? NOF(BASS_PRE) : ui.part == PART_303B ? NOF(KEYS_PRE) : ui.part == PART_LEAD ? NOF(LEAD_PRE) : 0;
-    int k = (is_303() && *preset_from() ? *preset_from() - 1 : ui.pre[ui.part]) + by, i;
+    int k = (is_303() && *preset_from() ? *preset_from() - 1 : ui.pre[ui.part]) + by, i, was_k;
     char t[28];
     const char *nm;
     if (!n) {
         warn("NO SOUNDS HERE", 0);
         return;
     }
+    was_k = is_303() && *preset_from() ? *preset_from() - 1 : -1;
     k = k < 0 ? n - 1 : k >= n ? 0 : k;
     ui.pre[ui.part] = (uint8_t)k;
     if (is_303())
@@ -3813,7 +3835,19 @@ static void preset_turn(int by)
         static uint8_t dly;                            /* the delay HOOVER or RAVE found: it comes back with the next preset */
         const int was = proj.sound.v[T_303][4][KEYS_SOUND], hv = was == KS_HOOVER || was == KS_RAVE,
                   dry = q->v[KEYS_SOUND] == KS_HOOVER || q->v[KEYS_SOUND] == KS_RAVE, send = proj.sound.v[T_MIX][PART_LEAD][MX_DLY];
+        uint8_t *lf = &proj.sound.v[T_MIX][PART_LEAD][MX_LRATE];
+        static uint8_t lfo_own[4], own;                /* the LFO VOICE CHOP found: it comes back with the next preset */
+        const int chopped = lf[1] == CHOP_LFO[1] && lf[2] == CHOP_LFO[2] && lf[3] == CHOP_LFO[3];   /* (RATE is played with) */
         nm = q->name;
+        if (k == LEAD_CHOP && was_k != LEAD_CHOP) {
+            for (i = 0; i < 4; i++) {
+                lfo_own[i] = lf[i];
+                pre_set(T_MIX, PART_LEAD, MX_LRATE + i, CHOP_LFO[i]);
+            }
+            own = 1;
+        } else if (k != LEAD_CHOP && was_k == LEAD_CHOP && chopped)
+            for (i = 0; i < 4; i++)
+                pre_set(T_MIX, PART_LEAD, MX_LRATE + i, own ? lfo_own[i] : engine_param(T_MIX, PART_LEAD, MX_LRATE + i)->def);
         if (dry && !hv) {    /* its fall, repeated, is a mess: it starts dry (DLY turns it up) */
             dly = (uint8_t)(send + 1);
             pre_set(T_MIX, PART_LEAD, MX_DLY, 0);
@@ -3880,6 +3914,8 @@ static void input(void)
         uint32_t m = 1u << i;
         if (!(ch & m))
             continue;
+        if (i == B_HOME)
+            home_gest = 0;
         if (i == B_HOME && !(btn & m))
             build_let_go();
         if (btn & m) {
@@ -3978,6 +4014,7 @@ static void input(void)
             continue;
         if ((i == 1 || i == 2) && (ui.btn & (1u << B_HOME))) {   /* HOME held + KNOB 2, on every screen: BUILD; KNOB 3: STUTTER */
             ui.btn_used |= 1u << B_HOME;
+            home_gest = 1;
             if (i == 2)
                 stut_turn(e);
             else
@@ -6041,7 +6078,7 @@ static void leds(void)
     if (ui.dirty && blink && ui.view == V_GLO)
         b |= 1u << B_SAVE;
     if (proj.set.keyled) {                           /* bright: on / chosen; dim: there, not chosen */
-        if (ui.view == V_SONG || (ui.view == V_HOME && is_drum()) || (ui.btn & (1u << B_HOME))) {   /* HOME held: the patterns */
+        if (ui.view == V_SONG || (ui.view == V_HOME && is_drum()) || ((ui.btn & (1u << B_HOME)) && !(home_gest && is_303()))) {   /* HOME held: the patterns */
             const song_t *sg = song();
             int bar = ui.view == V_SONG && ui.song_sel < sg->len;
             int pp = (bar ? sg->bar[ui.song_sel].pat[PART_909] : seq.ppat[PART_909]) - ui.pbank * 16;

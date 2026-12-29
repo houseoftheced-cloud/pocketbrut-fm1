@@ -15,7 +15,7 @@ enum { BS_SAW, BS_TURBO, BS_SQUARE, BS_REESE, BS_METAL, BS_808, BS_NUM };
 #define BASS_CTL 16
 
 typedef struct {
-    uint8_t pot[BASS_NPARAMS], slow, acid[4];      /* slow: an acid line's slide; acid: the ACID page (riff.h) */
+    uint8_t pot[BASS_NPARAMS], slow, acid[4], last16, bar;      /* slow: an acid line's slide; acid: the ACID page (riff.h) */
     uint32_t ph[3];
     float inc, inc_t;                     /* turns a sample: now, and where a glide goes */
     float env, amp, vel, acc;             /* env: the filter's; amp: the level; vel, acc: the note's velocity, on both */

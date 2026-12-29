@@ -1,0 +1,29 @@
+# LEAD: VOICE CHOP brings its LFO, and gives back the one it found
+wait 300
+turn ALGO 1
+turn ALGO 1
+turn ALGO 1
+expect part 4
+param 5 4 6 2
+param 5 4 7 40
+param 5 4 8 0
+param 5 4 9 0
+turn PRESET -1
+expect sound2.4.0 9
+expect sound5.4.6 6
+expect sound5.4.7 127
+expect sound5.4.8 2
+expect sound5.4.9 1
+param 5 4 6 8
+turn PRESET -1
+expect sound2.4.0 9
+expect sound2.5.5 76
+expect sound5.4.6 2
+expect sound5.4.7 40
+expect sound5.4.8 0
+expect sound5.4.9 0
+turn PRESET 1
+expect sound5.4.7 127
+param 5 4 7 20
+turn PRESET 1
+expect sound5.4.7 20
