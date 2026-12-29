@@ -1,9 +1,11 @@
 {
-  "what": "A French electro groovebox: a 909 with an 808 kick, a synthwave bass that pulses in time, a one-finger chord keyboard and an arpeggiated lead. Drive, glitch, grain, delay, reverb and a multiband OTT on top. Pick a sound, press REC and play.",
+  "what": "French electro groovebox: synthwave, electro, acid, lo-fi, darksynth, french house. 909 drums with an 808 kick, pulsing bass, one-finger chords, lead, arpeggiator, acid lines, 77 presets. Build and stutter drops, glitch, drive, grain, delay, reverb, OTT. Pick a sound, press REC and go.",
   "author": "HOTC",
   "displayname": "PocketBrut",
   "kinds": "groove",
   "image": "docs/card.png",
   "color": "#FF9A5C",
-  "sounds": "licensed: 909 hi-hat, ride and crash samples from ER-99 (Matthew Cieplak) via 9W9, GPL-3.0; real hats and snares from VCSL and Virtuosity Drums, CC0"
+  "sounds": "licensed: 909 hi-hat, ride and crash samples from ER-99 (Matthew Cieplak) via 9W9, GPL-3.0; real hats and snares from VCSL and Virtuosity Drums, CC0",
+  "cheat": "https://github.com/houseoftheced-cloud/pocketbrut-fm1/blob/main/docs/cheatsheet.pdf",
+  "verify": "hub-649867a8"
 }
